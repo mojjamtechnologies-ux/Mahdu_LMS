@@ -14,6 +14,7 @@ import { api } from "../../lib/api";
 import { fmtDateTime } from "../../lib/format";
 import type { MessageThreadDetail } from "../../lib/types";
 import { useAction, useFetch } from "../../lib/useFetch";
+import { useTranslation } from "react-i18next";
 
 export default function MessageThread({
   base,
@@ -21,7 +22,8 @@ export default function MessageThread({
   base: "/parent" | "/teacher" | "/admin";
 }) {
   const { id } = useParams();
-  const t = useFetch<MessageThreadDetail>(`/messages/threads/${id}`);
+  const { t } = useTranslation();
+  const thread = useFetch<MessageThreadDetail>(`/messages/threads/${id}`);
   const send = useAction();
   const other = useAction();
   const [text, setText] = useState("");
@@ -33,7 +35,7 @@ export default function MessageThread({
       )
     ) {
       setText("");
-      t.reload();
+      thread.reload();
     }
   };
   const setStatus = async (status: string) => {
@@ -45,11 +47,11 @@ export default function MessageThread({
         }),
       )
     )
-      t.reload();
+      thread.reload();
   };
   const report = async (mid: string) => {
     const reason = window.prompt(
-      "Why are you reporting this message? The administrators will review it.",
+      t("shared:x.why_are_you_reporting_this_message_the"),
     );
     if (
       reason &&
@@ -60,12 +62,12 @@ export default function MessageThread({
         }),
       ))
     )
-      t.reload();
+      thread.reload();
   };
   const hide = async (mid: string, hidden: boolean) => {
     const reason = hidden
       ? (window.prompt(
-          "Reason for removing this message (kept for the record):",
+          t("shared:x.reason_for_removing_this_message_kept_for_the"),
         ) ?? undefined)
       : undefined;
     if (hidden && !reason) return;
@@ -76,27 +78,26 @@ export default function MessageThread({
         }),
       )
     )
-      t.reload();
+      thread.reload();
   };
   return (
     <>
       <p className="mb-2 text-sm">
         <Link to={`${base}/messages`} className="text-brand-700 underline">
-          ← All messages
+          {t("shared:x.all_messages")}
         </Link>
       </p>
-      <DataState loading={t.loading} error={t.error}>
-        {t.data && (
+      <DataState loading={thread.loading} error={thread.error}>
+        {thread.data && (
           <>
             <PageHeader
-              title={t.data.subject}
-              intro={`About ${t.data.studentName} · ${t.data.parentName} and ${t.data.staffName}`}
+              title={thread.data.subject}
+              intro={t("shared:x.about_studentname_parentname_and_staffname", { studentName: thread.data.studentName, parentName: thread.data.parentName, staffName: thread.data.staffName })}
             />
-            {t.data.side === "oversight" && (
+            {thread.data.side === "oversight" && (
               <div className="mb-3">
                 <Alert tone="success">
-                  You are reviewing this conversation as an administrator. This
-                  view is recorded in the audit log.
+                  {t("shared:x.you_are_reviewing_this_conversation_as_an")}
                 </Alert>
               </div>
             )}
@@ -106,27 +107,27 @@ export default function MessageThread({
               </div>
             )}
             <ul className="space-y-3">
-              {t.data.messages.map((m) => (
+              {thread.data.messages.map((m) => (
                 <li
                   key={m.id}
                   className={`max-w-2xl rounded-xl border border-line p-4 ${m.mine ? "ml-auto bg-brand-50" : "bg-white"}`}
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
                     <span>
-                      {m.mine ? "You" : m.senderName} ·{" "}
+                      {m.mine ? t("shared:x.you") : m.senderName} ·{" "}
                       {fmtDateTime(m.createdAt)}
                     </span>
-                    {m.reported && <Badge tone="warn">Reported</Badge>}
+                    {m.reported && <Badge tone="warn">{t("shared:x.reported")}</Badge>}
                   </div>
                   {m.removed && m.body === null ? (
                     <p className="mt-2 text-sm italic text-muted">
-                      This message was removed by the school.
+                      {t("shared:x.this_message_was_removed_by_the_school")}
                     </p>
                   ) : (
                     <p className="mt-2 whitespace-pre-wrap text-sm">
                       {m.removed && (
                         <span className="mr-2 italic text-muted">
-                          [removed]
+                          {t("shared:x.removed")}
                         </span>
                       )}
                       {m.body}
@@ -135,24 +136,24 @@ export default function MessageThread({
                   <div className="mt-2 flex gap-2">
                     {!m.mine && !isAdmin && !m.removed && (
                       <SmallButton onClick={() => report(m.id)}>
-                        Report
+                        {t("shared:x.report")}
                       </SmallButton>
                     )}
                     {isAdmin && (
                       <SmallButton onClick={() => hide(m.id, !m.removed)}>
-                        {m.removed ? "Restore" : "Remove from view"}
+                        {m.removed ? t("shared:x.restore") : t("shared:x.remove_from_view")}
                       </SmallButton>
                     )}
                   </div>
                 </li>
               ))}
             </ul>
-            {t.data.canReply ? (
+            {thread.data.canReply ? (
               <Card>
                 <div className="mt-2 space-y-3">
                   {send.error && <Alert tone="error">{send.error}</Alert>}
                   <TextArea
-                    label="Reply"
+                    label={t("shared:x.reply")}
                     rows={4}
                     maxLength={4000}
                     value={text}
@@ -163,27 +164,29 @@ export default function MessageThread({
                     loading={send.busy}
                     disabled={!text.trim()}
                   >
-                    Send reply
+                    {t("shared:x.send_reply")}
                   </Button>
                 </div>
               </Card>
             ) : (
-              t.data.side !== "oversight" && (
+              thread.data.side !== "oversight" && (
                 <p className="mt-4 text-sm text-muted">
-                  This conversation is closed.
+                  {t("shared:x.this_conversation_is_closed")}
                 </p>
               )
             )}
-            {t.data.canClose && (
+            {thread.data.canClose && (
               <div className="mt-4">
                 <SmallButton
                   onClick={() =>
-                    setStatus(t.data!.status === "open" ? "closed" : "open")
+                    setStatus(
+                      thread.data!.status === "open" ? "closed" : "open",
+                    )
                   }
                 >
-                  {t.data.status === "open"
-                    ? "Close conversation"
-                    : "Reopen conversation"}
+                  {thread.data.status === "open"
+                    ? t("shared:x.close_conversation")
+                    : t("shared:x.reopen_conversation")}
                 </SmallButton>
               </div>
             )}

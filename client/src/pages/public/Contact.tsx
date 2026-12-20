@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+import { schoolNameOf, schoolAddressOf } from "../../i18n";
 import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 import { Loading, Page } from "./Shared";
@@ -6,7 +8,6 @@ import { api } from "../../lib/api";
 import type { SiteData } from "../../lib/types";
 import { usePageTitle } from "../../lib/usePageTitle";
 import { useAction, usePublic } from "../../lib/useFetch";
-import { useTranslation } from "react-i18next";
 
 const EMPTY = {
   name: "",
@@ -19,7 +20,7 @@ const EMPTY = {
 };
 
 export default function Contact() {
-  const { t } = useTranslation("public");
+  const { t, i18n } = useTranslation("public");
   usePageTitle(t("contact.title"));
   const s = usePublic<SiteData>("/public/site");
   const [f, setF] = useState(EMPTY);
@@ -55,9 +56,9 @@ export default function Contact() {
             {t("contact.find")}
           </h2>
           <address className="not-italic">
-            {school.name}
+            {schoolNameOf(i18n.language)}
             <br />
-            {school.address}
+            {schoolAddressOf(i18n.language)}
           </address>
           <ul className="mt-3 space-y-1">
             {contact.phone && (
@@ -91,12 +92,12 @@ export default function Contact() {
           </ul>
           {!contact.phone && !contact.email && (
             <p className="mt-3 text-sm text-muted">
-              Please use the form to send us a message.
+              {t("contact.formFallback")}
             </p>
           )}
           <div className="mt-4 aspect-[4/3] w-full overflow-hidden rounded-xl border border-line bg-brand-50">
             <iframe
-              title={`Map showing ${school.name}`}
+              title={`Map showing ${schoolNameOf(i18n.language)}`}
               src={`https://www.google.com/maps?q=${q}&output=embed`}
               className="h-full w-full"
               loading="lazy"

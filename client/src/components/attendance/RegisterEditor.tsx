@@ -12,6 +12,8 @@ import { api } from "../../lib/api";
 import { messageOf } from "../../lib/forms";
 import { fmtDayLong } from "../../lib/format";
 import { useFetch } from "../../lib/useFetch";
+import { useTranslation } from "react-i18next";
+import { tl } from "../../i18n";
 
 type Status = "present" | "late" | "absent";
 interface Register {
@@ -43,6 +45,7 @@ export default function RegisterEditor({
   classId: string;
   date: string;
 }) {
+  const { t } = useTranslation();
   const reg = useFetch<Register>(
     `/attendance/register?classId=${classId}&date=${date}`,
   );
@@ -95,7 +98,7 @@ export default function RegisterEditor({
         },
       });
       setMsg(
-        "Register saved. Parents of any child marked absent or late have been notified.",
+        t("shared:x.register_saved_parents_of_any_child_marked"),
       );
       reg.reload();
     } catch (e) {
@@ -112,17 +115,16 @@ export default function RegisterEditor({
           title={`${r.className} · ${fmtDayLong(r.date)}`}
           action={
             r.taken ? (
-              <Badge tone="good">Register taken</Badge>
+              <Badge tone="good">{t("shared:x.register_taken")}</Badge>
             ) : (
-              <Badge tone="warn">Not taken yet</Badge>
+              <Badge tone="warn">{t("shared:x.not_taken_yet")}</Badge>
             )
           }
         >
           {r.locked && (
             <div className="mb-4">
               <Alert tone="error">
-                This register is more than 7 days old, so it can no longer be
-                changed here. Ask the administrator to correct it.
+                {t("shared:x.this_register_is_more_than_7_days_old_so_it_can")}
               </Alert>
             </div>
           )}
@@ -144,7 +146,7 @@ export default function RegisterEditor({
                       )
                     }
                   >
-                    Mark everyone present
+                    {t("shared:x.mark_everyone_present")}
                   </SmallButton>
                 </div>
               )}
@@ -152,13 +154,13 @@ export default function RegisterEditor({
                 <table className="w-full min-w-[24rem] border-collapse text-left text-sm">
                   <thead>
                     <tr className="bg-brand-50">
-                      <th className="border border-line px-2 py-2">Student</th>
+                      <th className="border border-line px-2 py-2">{t("shared:x.student")}</th>
                       {OPTIONS.map(([k, l]) => (
                         <th
                           key={k}
                           className="border border-line px-2 py-2 text-center"
                         >
-                          {l}
+                          {tl(l)}
                         </th>
                       ))}
                     </tr>
@@ -190,7 +192,7 @@ export default function RegisterEditor({
                               <input
                                 type="radio"
                                 name={`att-${s.studentId}`}
-                                aria-label={`${s.name}, ${l}`}
+                                aria-label={`${s.name}, ${tl(l)}`}
                                 disabled={r.locked}
                                 checked={marks[s.studentId] === k}
                                 onChange={() =>
@@ -209,8 +211,7 @@ export default function RegisterEditor({
                 </table>
               </div>
               <p className="mt-4 text-sm">
-                <strong>Present {counts.present}</strong> · Late {counts.late} ·
-                Absent {counts.absent} · {r.students.length} students
+                <strong>{t("shared:x.present_present", { present: counts.present })}</strong> {" "}{t("shared:x.late_late_absent_absent_length_students", { late: counts.late, absent: counts.absent, length: r.students.length })}
               </p>
               {error && (
                 <div className="mt-4">
@@ -226,19 +227,19 @@ export default function RegisterEditor({
                 <div className="mt-4 flex flex-wrap items-center gap-4">
                   <div className="w-48">
                     <Button onClick={save} loading={saving} disabled={!dirty}>
-                      {r.taken ? "Save changes" : "Save register"}
+                      {r.taken ? t("shared:x.save_changes") : t("shared:x.save_register")}
                     </Button>
                   </div>
                   {dirty && (
                     <span className="text-sm text-muted">
-                      {r.taken ? "Unsaved changes" : "Not saved yet"}
+                      {r.taken ? t("shared:x.unsaved_changes") : t("shared:x.not_saved_yet")}
                     </span>
                   )}
                 </div>
               )}
             </>
           ) : (
-            <Empty>No students are in this class yet.</Empty>
+            <Empty>{t("shared:x.no_students_are_in_this_class_yet")}</Empty>
           )}
         </Card>
       )}

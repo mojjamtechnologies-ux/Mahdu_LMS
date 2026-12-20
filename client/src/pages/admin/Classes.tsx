@@ -79,8 +79,8 @@ function EditClass({
             })
           }
         >
-          <option value="JSS">Ihdaady</option>
-          <option value="SSS">Thaanawiy</option>
+          <option value="JSS">{t("admin:x.ihdaady")}</option>
+          <option value="SSS">{t("admin:x.thaanawiy")}</option>
         </Select>
         <Select
           label={t("year")}
@@ -346,8 +346,8 @@ export default function Classes() {
                 })
               }
             >
-              <option value="JSS">Ihdaady</option>
-              <option value="SSS">Thaanawiy</option>
+              <option value="JSS">{t("admin:x.ihdaady")}</option>
+              <option value="SSS">{t("admin:x.thaanawiy")}</option>
             </Select>
             <Select
               label={t("year")}

@@ -665,7 +665,11 @@ const dob = (yearsAgo: number) =>
       ac.stages[0].levels.map((l: any) => l.name),
       ac.stages[0].levels[2].subjects.includes(`Civic Education ${sfx}`),
     ],
-    [["JSS", "SSS"], ["Ihdaady Awwal", "Ihdaady Thaany", "Ihdaady Thaalith", "Ihdaady Raabih"], true],
+    [
+      ["JSS", "SSS"],
+      ["Ihdaady Awwal", "Ihdaady Thaany", "Ihdaady Thaalith", "Ihdaady Raabih"],
+      true,
+    ],
   );
   check(
     "and nothing about teachers or students",

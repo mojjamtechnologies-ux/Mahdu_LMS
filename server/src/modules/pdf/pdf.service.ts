@@ -10,7 +10,7 @@ const SCHOOL = () => ({
   name: process.env.SCHOOL_NAME || "Mahdu Rahmah",
   line1:
     process.env.SCHOOL_ADDRESS ||
-    "13, Sunmonu Street, Mafoluku, Oshodi, Lagos, Nigeria",
+    "9A, Baale Street, Via Isolo-Mushin Road, Isolo, Lagos, Nigeria",
   line2: [process.env.SCHOOL_PHONE, process.env.SCHOOL_EMAIL]
     .filter(Boolean)
     .join("  ·  "),

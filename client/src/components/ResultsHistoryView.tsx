@@ -1,4 +1,6 @@
 import { Badge, Card, Empty } from "./ui";
+import { useTranslation } from "react-i18next";
+import i18n from "../i18n";
 
 export interface HTerm {
   termId: string;
@@ -57,7 +59,7 @@ function Trend({ terms }: { terms: HTerm[] }) {
       viewBox={`0 0 ${W} ${H}`}
       className="w-full max-w-xl"
       role="img"
-      aria-label={`Average by semester: ${pts.map((t) => `${t.sessionName} semester ${t.termNumber} ${t.average}%`).join(", ")}`}
+      aria-label={i18n.t("shared:x.average_by_semester_list", { list: pts.map((t) => i18n.t("shared:x.sessionname_semester_termnumber_average", { sessionName: t.sessionName, termNumber: t.termNumber, average: t.average })).join(", ") })}
     >
       {[0, 50, 100].map((g) => (
         <g key={g}>
@@ -103,7 +105,7 @@ function Trend({ terms }: { terms: HTerm[] }) {
             fill="currentColor"
             opacity="0.7"
           >
-            S{t.termNumber}
+            {i18n.t("shared:x.stermnumber", { termNumber: t.termNumber })}
           </text>
         </g>
       ))}
@@ -112,12 +114,12 @@ function Trend({ terms }: { terms: HTerm[] }) {
 }
 
 export default function ResultsHistoryView({ data }: { data: HistoryData }) {
+  const { t } = useTranslation();
   if (data.terms.length === 0)
     return (
       <Card>
         <Empty>
-          No results have been published yet. They will appear here once the
-          school publishes them.
+          {t("shared:x.no_results_have_been_published_yet_they_will")}
         </Empty>
       </Card>
     );
@@ -132,20 +134,20 @@ export default function ResultsHistoryView({ data }: { data: HistoryData }) {
     t.subjects.find((s) => s.name === name);
   return (
     <div className="space-y-6">
-      <Card title="Average by semester">
+      <Card title={t("shared:x.average_by_semester")}>
         <Trend terms={data.terms} />
       </Card>
 
-      <Card title="Subjects across semesters">
+      <Card title={t("shared:x.subjects_across_semesters")}>
         <div className="overflow-x-auto">
           <table className="w-full text-sm">
             <caption className="sr-only">
-              Percentage and grade for each subject in each published semester
+              {t("shared:x.percentage_and_grade_for_each_subject_in_each")}
             </caption>
             <thead>
               <tr>
                 <th scope="col" className="py-2 pr-4 text-left">
-                  Subject
+                  {t("shared:x.subject")}
                 </th>
                 {termKeys.map((k) => (
                   <th key={k.id} scope="col" className="px-2 py-2 text-right">
@@ -181,7 +183,7 @@ export default function ResultsHistoryView({ data }: { data: HistoryData }) {
               ))}
               <tr className="border-t-2 border-line font-semibold">
                 <th scope="row" className="py-2 pr-4 text-left">
-                  Average
+                  {t("shared:x.average")}
                 </th>
                 {data.terms.map((t) => (
                   <td key={t.termId} className="px-2 py-2 text-right">
@@ -199,15 +201,14 @@ export default function ResultsHistoryView({ data }: { data: HistoryData }) {
           </table>
         </div>
         <p className="mt-2 text-xs text-muted">
-          A subject shows “incomplete” when a score is still missing for that
-          term, and is left out of the average.
+          {t("shared:x.a_subject_shows_incomplete_when_a_score_is")}
         </p>
       </Card>
 
       {data.years.map((y) => (
         <Card
           key={y.sessionId}
-          title={`Yearly result ${y.sessionName} (${y.className})`}
+          title={t("shared:x.yearly_result_sessionname_classname", { sessionName: y.sessionName, className: y.className })}
         >
           <div className="mb-2 flex flex-wrap items-center gap-3">
             <span className="text-2xl font-semibold">
@@ -216,7 +217,7 @@ export default function ResultsHistoryView({ data }: { data: HistoryData }) {
             {y.grade && <Badge tone="good">{y.grade}</Badge>}
             {y.provisional && (
               <Badge tone="warn">
-                Provisional: {y.termsPublished} of 2 semesters published
+                {t("shared:x.provisional_termspublished_of_2_semesters", { termsPublished: y.termsPublished })}
               </Badge>
             )}
           </div>
@@ -232,7 +233,7 @@ export default function ResultsHistoryView({ data }: { data: HistoryData }) {
                   <span className="text-muted">
                     {s.grade}
                     {s.termsCounted < y.termsPublished
-                      ? ` · ${s.termsCounted} semester${s.termsCounted === 1 ? "" : "s"}`
+                      ? ` · ${t("shared:x.semesters_count", { count: s.termsCounted })}`
                       : ""}
                   </span>
                 </span>
@@ -240,8 +241,7 @@ export default function ResultsHistoryView({ data }: { data: HistoryData }) {
             ))}
           </ul>
           <p className="mt-2 text-xs text-muted">
-            Each subject is the average of its percentages over the published
-            semesters where all scores were entered.
+            {t("shared:x.each_subject_is_the_average_of_its_percentages")}
           </p>
         </Card>
       ))}

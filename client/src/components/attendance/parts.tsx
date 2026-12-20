@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
 import { api } from "../../lib/api";
 import type { ExplanationRow } from "../../lib/types";
+import { useTranslation } from "react-i18next";
+import i18n from "../../i18n";
 
 export const EXPLANATIONS_CHANGED = "attendance-explanations-changed";
 
@@ -25,6 +27,7 @@ export function Stat({
 
 // Sub-navigation for the attendance area. The waiting count lets a form teacher or the office see at a glance that replies are due.
 export function AttendanceTabs({ role }: { role: "teacher" | "admin" }) {
+  const { t } = useTranslation();
   const [pending, setPending] = useState(0);
   useEffect(() => {
     let alive = true;
@@ -45,19 +48,19 @@ export function AttendanceTabs({ role }: { role: "teacher" | "admin" }) {
   const tabs =
     role === "admin"
       ? [
-          { to: base, label: "Today", end: true },
-          { to: `${base}/register`, label: "Take or correct a register" },
-          { to: `${base}/explanations`, label: "Explanations" },
-          { to: `${base}/summary`, label: "Class summaries" },
+          { to: base, label: t("shared:x.today"), end: true },
+          { to: `${base}/register`, label: t("shared:x.take_or_correct_a_register") },
+          { to: `${base}/explanations`, label: t("shared:x.explanations") },
+          { to: `${base}/summary`, label: t("shared:x.class_summaries") },
         ]
       : [
-          { to: base, label: "Register", end: true },
-          { to: `${base}/explanations`, label: "Explanations" },
-          { to: `${base}/summary`, label: "Class summary" },
+          { to: base, label: t("shared:x.register"), end: true },
+          { to: `${base}/explanations`, label: t("shared:x.explanations") },
+          { to: `${base}/summary`, label: t("shared:x.class_summary") },
         ];
   return (
     <nav
-      aria-label="Attendance sections"
+      aria-label={t("shared:x.attendance_sections")}
       className="mb-6 flex gap-1 overflow-x-auto border-b border-line"
     >
       {tabs.map((t) => (
@@ -73,7 +76,7 @@ export function AttendanceTabs({ role }: { role: "teacher" | "admin" }) {
           {t.label === "Explanations" && pending > 0 ? (
             <span
               className="ml-2 rounded-full bg-gold-400 px-1.5 py-0.5 text-xs font-bold text-brand-900"
-              aria-label={`${pending} waiting`}
+              aria-label={i18n.t("shared:x.pending_waiting", { pending })}
             >
               {pending}
             </span>

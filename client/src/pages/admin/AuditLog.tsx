@@ -145,7 +145,7 @@ export default function AuditLog() {
               </Table>
               <div className="mt-4 flex items-center justify-between text-sm">
                 <span className="text-muted">
-                  {log.data.total} entr{log.data.total === 1 ? "y" : "ies"} ·{" "}
+                  {t("admin:x.entries_count", { count: log.data.total })} ·{" "}
                   {t("audit.page")} {page} {t("common:pagination.of")} {pages}
                 </span>
                 <span className="flex gap-2">

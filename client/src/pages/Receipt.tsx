@@ -6,32 +6,33 @@ import { fmtDateTime, naira } from "../lib/format";
 import type { Receipt } from "../lib/types";
 import { useFetch } from "../lib/useFetch";
 import { useTranslation } from "react-i18next";
-import { schoolNameOf } from "../i18n";
-
-// Only the school details the school itself supplied are printed here. Phone and email will be added once provided.
-const SCHOOL = {
-  address: "",
-};
+import { schoolNameOf, schoolAddressOf } from "../i18n";
 
 export default function ReceiptPage({ backTo }: { backTo: string }) {
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { id = "" } = useParams();
   const r = useFetch<Receipt>(`/fees/payments/${id}/receipt`);
   const d = r.data;
   const rows: [string, string][] = d
     ? [
-        ["Receipt number", d.receiptNumber],
-        ["Date received", fmtDateTime(d.paidAt)],
+        [t("shared:x.receipt_number"), d.receiptNumber],
+        [t("shared:x.date_received"), fmtDateTime(d.paidAt)],
         [
-          "Student",
+          t("shared:x.student"),
           `${d.studentName}${d.admissionNumber ? ` (${d.admissionNumber})` : ""}`,
         ],
-        ["Class", d.className],
-        ["For", `${d.sessionName} ${d.termName} school fees`],
-        ["Invoice", d.invoiceNumber],
-        ["Paid by", METHOD_LABEL[d.method] ?? d.method],
+        [t("shared:x.class"), d.className],
+        [
+          t("shared:x.for"),
+          t("shared:x.sessionname_termname_school_fees", {
+            sessionName: d.sessionName,
+            termName: d.termName,
+          }),
+        ],
+        [t("shared:x.invoice"), d.invoiceNumber],
+        [t("shared:x.paid_by"), METHOD_LABEL[d.method] ?? d.method],
         ...(d.reference
-          ? [["Reference", d.reference] as [string, string]]
+          ? [[t("shared:x.reference"), d.reference] as [string, string]]
           : []),
       ]
     : [];
@@ -39,7 +40,7 @@ export default function ReceiptPage({ backTo }: { backTo: string }) {
     <>
       <p className="no-print mb-3 text-sm">
         <Link className="font-medium text-brand-700 underline" to={backTo}>
-          Back
+          {t("shared:x.back")}
         </Link>
       </p>
       <DataState loading={r.loading} error={r.error}>
@@ -50,7 +51,6 @@ export default function ReceiptPage({ backTo }: { backTo: string }) {
                 <p className="font-display text-2xl font-bold">
                   {schoolNameOf(i18n.language)}
                 </p>
-                <p className="text-sm text-muted">{SCHOOL.address}</p>
                 <p className="mt-3 text-lg font-semibold uppercase tracking-wide">
                   {i18n.t("Payment receipt")}
                 </p>
@@ -58,7 +58,7 @@ export default function ReceiptPage({ backTo }: { backTo: string }) {
               {d.reversed && (
                 <div className="mt-4">
                   <Alert tone="error">
-                    This payment was reversed and is no longer counted.
+                    {t("shared:x.this_payment_was_reversed_and_is_no_longer")}
                   </Alert>
                 </div>
               )}
@@ -74,19 +74,26 @@ export default function ReceiptPage({ backTo }: { backTo: string }) {
                 {naira(d.amountKobo)}
               </p>
               <p className="mt-3 text-center text-sm text-muted">
-                Balance on this invoice: {naira(d.balanceKobo)} of{" "}
-                {naira(d.invoiceTotalKobo)}
+                {t("shared:x.balance_on_this_invoice_naira_of_naira2", {
+                  naira: naira(d.balanceKobo),
+                  naira2: naira(d.invoiceTotalKobo),
+                })}
+              </p>
+              <p className="text-sm text-muted">
+                {schoolAddressOf(i18n.language)}
               </p>
             </Card>
             <div className="no-print mt-4 flex max-w-md flex-wrap items-center gap-3">
               <div className="max-w-xs">
-                <Button onClick={() => window.print()}>Print receipt</Button>
+                <Button onClick={() => window.print()}>
+                  {t("shared:x.print_receipt")}
+                </Button>
               </div>
               {!d.reversed && (
                 <DownloadPdfButton
                   path={`/pdf/receipts/${id}`}
                   filename={`receipt-${d.receiptNumber}.pdf`}
-                  label="Download PDF"
+                  label={t("shared:x.download_pdf")}
                 />
               )}
             </div>

@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Badge, Card, Empty } from "./ui";
 import { fmtDate, fmtDateTime, naira } from "../lib/format";
+import { useTranslation } from "react-i18next";
 
 export interface ChildData {
   className: string | null;
@@ -66,6 +67,7 @@ export default function ChildOverview({
   base: "/student" | "/parent";
   studentId?: string;
 }) {
+  const { t } = useTranslation();
   const resultLink = d.latestResult
     ? base === "/student"
       ? `/student/results/${d.latestResult.termId}`
@@ -76,7 +78,7 @@ export default function ChildOverview({
   if (!d.className)
     return (
       <Card>
-        <Empty>No class has been set up for this session yet.</Empty>
+        <Empty>{t("shared:x.no_class_has_been_set_up_for_this_session_yet")}</Empty>
       </Card>
     );
   return (
@@ -85,9 +87,9 @@ export default function ChildOverview({
         {d.className} · {d.sessionName}
       </p>
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card title="Today’s lessons">
+        <Card title={t("shared:x.today_s_lessons")}>
           {d.lessonsToday.length === 0 ? (
-            <Empty>No lessons today.</Empty>
+            <Empty>{t("shared:x.no_lessons_today")}</Empty>
           ) : (
             <ul className="space-y-1 text-sm">
               {d.lessonsToday.map((l, i) => (
@@ -106,13 +108,13 @@ export default function ChildOverview({
           )}
           <p className="mt-2 text-sm">
             <Link className="text-brand-700 underline" to={`${base}/timetable`}>
-              Full timetable
+              {t("shared:x.full_timetable")}
             </Link>
           </p>
         </Card>
-        <Card title="Upcoming examinations">
+        <Card title={t("shared:x.upcoming_examinations")}>
           {d.exams.length === 0 ? (
-            <Empty>No examinations are scheduled.</Empty>
+            <Empty>{t("shared:x.no_examinations_are_scheduled")}</Empty>
           ) : (
             <ul className="space-y-1 text-sm">
               {d.exams.map((e, i) => (
@@ -125,21 +127,21 @@ export default function ChildOverview({
           )}
           <p className="mt-2 text-sm">
             <Link className="text-brand-700 underline" to={`${base}/exams`}>
-              All examinations
+              {t("shared:x.all_examinations")}
             </Link>
           </p>
         </Card>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card title="Assignments due">
+        <Card title={t("shared:x.assignments_due")}>
           {d.assignments.overdueCount > 0 && (
             <p className="mb-2 text-sm text-red-700">
-              {d.assignments.overdueCount} past the deadline and not handed in.
+              {t("shared:x.overduecount_past_the_deadline_and_not_handed_in", { overdueCount: d.assignments.overdueCount })}
             </p>
           )}
           {d.assignments.due.length === 0 ? (
-            <Empty>Nothing is due soon.</Empty>
+            <Empty>{t("shared:x.nothing_is_due_soon")}</Empty>
           ) : (
             <ul className="space-y-2 text-sm">
               {d.assignments.due.map((a) => (
@@ -154,19 +156,19 @@ export default function ChildOverview({
                     {a.title}
                   </Link>
                   <span className="text-muted">
-                    {a.subject} · due {fmtDateTime(a.dueAt)}
+                    {t("shared:x.subject_due_datetime", { subject: a.subject, dateTime: fmtDateTime(a.dueAt) })}
                   </span>
                   <Badge tone={a.handedIn ? "good" : "warn"}>
-                    {a.handedIn ? "Handed in" : "Not handed in"}
+                    {a.handedIn ? t("shared:x.handed_in") : t("shared:x.not_handed_in")}
                   </Badge>
                 </li>
               ))}
             </ul>
           )}
         </Card>
-        <Card title="Recent marks">
+        <Card title={t("shared:x.recent_marks")}>
           {d.recentMarks.length === 0 ? (
-            <Empty>No marked work yet.</Empty>
+            <Empty>{t("shared:x.no_marked_work_yet")}</Empty>
           ) : (
             <ul className="space-y-1 text-sm">
               {d.recentMarks.map((m) => (
@@ -183,18 +185,17 @@ export default function ChildOverview({
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
-        <Card title="Attendance this semester">
+        <Card title={t("shared:x.attendance_this_semester")}>
           {d.attendance ? (
             <div className="space-y-1 text-sm">
               <p className="text-2xl font-semibold">{d.attendance.percent}%</p>
               <p className="text-muted">
-                {d.attendance.present} present, {d.attendance.late} late,{" "}
-                {d.attendance.absent} absent out of {d.attendance.opened} days
+                {t("shared:x.present_present_late_late_absent_absent_out_of", { present: d.attendance.present, late: d.attendance.late, absent: d.attendance.absent, opened: d.attendance.opened })}
               </p>
             </div>
           ) : (
             <p className="text-sm text-muted">
-              No registers taken yet this term.
+              {t("shared:x.no_registers_taken_yet_this_term")}
             </p>
           )}
           <p className="mt-2 text-sm">
@@ -202,39 +203,38 @@ export default function ChildOverview({
               className="text-brand-700 underline"
               to={`${base}/attendance`}
             >
-              Attendance details
+              {t("shared:x.attendance_details")}
             </Link>
           </p>
         </Card>
-        <Card title="Latest results">
+        <Card title={t("shared:x.latest_results")}>
           {d.latestResult && resultLink ? (
             <p className="text-sm">
               <Link className="text-brand-700 underline" to={resultLink}>
                 {d.latestResult.label}
-              </Link>{" "}
-              report card is ready.
+              </Link>{" "}{t("shared:x.report_card_is_ready")}
             </p>
           ) : (
             <p className="text-sm text-muted">
-              No results have been published yet.
+              {t("shared:x.no_results_have_been_published_yet")}
             </p>
           )}
         </Card>
         {d.fees && (
-          <Card title="School fees this semester">
+          <Card title={t("shared:x.school_fees_this_semester")}>
             <div className="space-y-1 text-sm">
               <p>
-                Outstanding <b>{naira(d.fees.outstandingKobo)}</b>
+                {t("shared:x.outstanding")}{" "} <b>{naira(d.fees.outstandingKobo)}</b>
               </p>
               <p className="text-muted">
-                Paid {naira(d.fees.paidKobo)} of {naira(d.fees.totalKobo)}
-                {d.fees.dueDate ? ` · due ${fmtDate(d.fees.dueDate)}` : ""}
+                {t("shared:x.paid_naira_of_naira2", { naira: naira(d.fees.paidKobo), naira2: naira(d.fees.totalKobo) })}
+                {d.fees.dueDate ? t("shared:x.due_date", { date: fmtDate(d.fees.dueDate) }) : ""}
               </p>
               <Link
                 className="text-brand-700 underline"
                 to={`/parent/fees/${d.fees.invoiceId}`}
               >
-                {d.fees.outstandingKobo > 0 ? "View and pay" : "View invoice"}
+                {d.fees.outstandingKobo > 0 ? t("shared:x.view_and_pay") : t("shared:x.view_invoice")}
               </Link>
             </div>
           </Card>

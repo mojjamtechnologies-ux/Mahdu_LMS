@@ -16,6 +16,7 @@ import { checkFile, dueText, fileSize, fmtDateTime } from "../../lib/format";
 import { messageOf } from "../../lib/forms";
 import type { AssignmentFull, Attempt, FileInfo } from "../../lib/types";
 import { useAction, useFetch } from "../../lib/useFetch";
+import { useTranslation } from "react-i18next";
 
 function AttemptView({
   a,
@@ -26,14 +27,15 @@ function AttemptView({
   max: number;
   label: string;
 }) {
+  const { t } = useTranslation();
   return (
     <div className="space-y-3">
       <p className="font-medium">
         {label}{" "}
         <span className="font-normal text-muted">
-          · handed in {fmtDateTime(a.submittedAt)}
+          {t("student:x.handed_in_datetime", { dateTime: fmtDateTime(a.submittedAt) })}
         </span>{" "}
-        {a.isLate && <Badge tone="bad">Late</Badge>}
+        {a.isLate && <Badge tone="bad">{t("student:x.late")}</Badge>}
       </p>
       {a.textResponse && (
         <p className="whitespace-pre-wrap break-words rounded-lg bg-brand-50 p-3">
@@ -44,22 +46,22 @@ function AttemptView({
       {a.status === "returned" ? (
         <div className="rounded-lg border border-brand-200 bg-white p-4">
           <p className="text-lg font-semibold">
-            Marks: {a.marks} / {max}
+            {t("student:x.marks_marks_max", { marks: a.marks, max })}
           </p>
           {a.feedback ? (
             <p className="mt-2 whitespace-pre-wrap break-words">
-              <span className="font-medium">Teacher's feedback: </span>
+              <span className="font-medium">{t("student:x.teacher_s_feedback")}{" "} </span>
               {a.feedback}
             </p>
           ) : (
             <p className="mt-2 text-muted">
-              Your teacher did not leave written feedback.
+              {t("student:x.your_teacher_did_not_leave_written_feedback")}
             </p>
           )}
         </div>
       ) : (
         <p className="text-sm text-muted">
-          Your teacher has not returned this work yet.
+          {t("student:x.your_teacher_has_not_returned_this_work_yet")}
         </p>
       )}
     </div>
@@ -67,6 +69,7 @@ function AttemptView({
 }
 
 export default function AssignmentDetail() {
+  const { t } = useTranslation();
   const { id = "" } = useParams();
   const asg = useFetch<AssignmentFull>(`/assignments/${id}`);
   const mine = useFetch<{ attempts: Attempt[] }>(
@@ -134,7 +137,7 @@ export default function AssignmentDetail() {
       })
     ) {
       setConfirmation(
-        `Submitted on ${fmtDateTime(res!.confirmation.submittedAt)}${res!.confirmation.isLate ? ", after the deadline, so it is marked as late" : ", on time"}.`,
+        res!.confirmation.isLate ? t("student:x.submitted_on_date_after_the_deadline_so_it_is", { date: fmtDateTime(res!.confirmation.submittedAt) }) : t("student:x.submitted_on_date_on_time", { date: fmtDateTime(res!.confirmation.submittedAt) }),
       );
       setEditing(false);
       setText("");
@@ -150,7 +153,7 @@ export default function AssignmentDetail() {
           className="font-medium text-brand-700 underline"
           to="/student/assignments"
         >
-          All assignments
+          {t("student:x.all_assignments")}
         </Link>
       </p>
       <DataState loading={asg.loading} error={asg.error}>
@@ -158,12 +161,12 @@ export default function AssignmentDetail() {
           <>
             <PageHeader
               title={a.title}
-              intro={`${a.subjectName} · ${a.teacherName} · ${a.maxMarks} marks`}
+              intro={t("student:x.subjectname_teachername_maxmarks_marks", { subjectName: a.subjectName, teacherName: a.teacherName, maxMarks: a.maxMarks })}
             />
             <div className="grid gap-6 xl:grid-cols-2">
-              <Card title="The task">
+              <Card title={t("student:x.the_task")}>
                 <p className="mb-3 text-sm">
-                  <span className="font-medium">Due:</span>{" "}
+                  <span className="font-medium">{t("student:x.due")}</span>{" "}
                   {fmtDateTime(a.dueAt)}{" "}
                   {!latest && !closed && (
                     <span
@@ -182,26 +185,26 @@ export default function AssignmentDetail() {
                 )}
                 {a.instructions && (
                   <p className="mt-3 whitespace-pre-wrap break-words rounded-lg bg-gold-100 px-3 py-2 text-sm">
-                    <span className="font-medium">Instructions: </span>
+                    <span className="font-medium">{t("student:x.instructions")}{" "} </span>
                     {a.instructions}
                   </p>
                 )}
                 {a.files.length > 0 && (
                   <div className="mt-4">
                     <p className="mb-2 text-sm font-medium">
-                      Files from your teacher
+                      {t("student:x.files_from_your_teacher")}
                     </p>
                     <FileList files={a.files} />
                   </div>
                 )}
                 <p className="mt-4 text-sm text-muted">
                   {a.allowResubmission
-                    ? "You may resubmit this assignment after your teacher returns it."
-                    : "You can hand this in once. Check your work before you submit."}
+                    ? t("student:x.you_may_resubmit_this_assignment_after_your")
+                    : t("student:x.you_can_hand_this_in_once_check_your_work")}
                 </p>
               </Card>
 
-              <Card title="Your work">
+              <Card title={t("student:x.your_work")}>
                 <DataState loading={mine.loading} error={mine.error}>
                   {confirmation && (
                     <div className="mb-4">
@@ -210,8 +213,7 @@ export default function AssignmentDetail() {
                   )}
                   {closed && !latest && (
                     <Alert tone="error">
-                      This assignment is closed, so it can no longer be handed
-                      in.
+                      {t("student:x.this_assignment_is_closed_so_it_can_no_longer")}
                     </Alert>
                   )}
                   {attempts.length > 1 && (
@@ -221,7 +223,7 @@ export default function AssignmentDetail() {
                           <AttemptView
                             a={x}
                             max={a.maxMarks}
-                            label={`Attempt ${x.attempt}`}
+                            label={t("student:x.attempt_attempt", { attempt: x.attempt })}
                           />
                         </div>
                       ))}
@@ -233,23 +235,22 @@ export default function AssignmentDetail() {
                       max={a.maxMarks}
                       label={
                         attempts.length > 1
-                          ? `Attempt ${latest.attempt} (latest)`
-                          : "What you handed in"
+                          ? t("student:x.attempt_attempt_latest", { attempt: latest.attempt })
+                          : t("student:x.what_you_handed_in")
                       }
                     />
                   )}
                   {latest?.status === "graded" && a.allowResubmission && (
                     <p className="mt-3 text-sm text-muted">
-                      Your teacher is marking this work. You can send a new
-                      attempt once it has been returned.
+                      {t("student:x.your_teacher_is_marking_this_work_you_can_send")}
                     </p>
                   )}
                   {latest && canResubmit && !editing && (
                     <div className="mt-4">
                       <SmallButton onClick={() => setEditing(true)}>
                         {latest.status === "submitted"
-                          ? "Change my answer"
-                          : "Send a new attempt"}
+                          ? t("student:x.change_my_answer")
+                          : t("student:x.send_a_new_attempt")}
                       </SmallButton>
                     </div>
                   )}
@@ -257,19 +258,18 @@ export default function AssignmentDetail() {
                     <form onSubmit={submit} className="grid gap-4" noValidate>
                       {pastDue && (
                         <Alert tone="error">
-                          The deadline has passed. You can still hand this in,
-                          but it will be marked as late.
+                          {t("student:x.the_deadline_has_passed_you_can_still_hand_this")}
                         </Alert>
                       )}
                       <TextArea
-                        label="Your answer"
+                        label={t("student:x.your_answer")}
                         rows={7}
                         value={text}
                         onChange={(e) => setText(e.target.value)}
-                        hint="Type your answer, attach a file, or both."
+                        hint={t("student:x.type_your_answer_attach_a_file_or_both")}
                       />
                       <div>
-                        <p className="mb-1.5 text-sm font-medium">Files</p>
+                        <p className="mb-1.5 text-sm font-medium">{t("student:x.files")}</p>
                         {files.length > 0 && (
                           <ul className="mb-3 space-y-2">
                             {files.map((f) => (
@@ -292,7 +292,7 @@ export default function AssignmentDetail() {
                                     )
                                   }
                                 >
-                                  Remove
+                                  {t("student:x.remove")}
                                 </SmallButton>
                               </li>
                             ))}
@@ -301,15 +301,14 @@ export default function AssignmentDetail() {
                         <input
                           ref={input}
                           type="file"
-                          aria-label="Attach a file"
+                          aria-label={t("student:x.attach_a_file")}
                           accept=".pdf,.doc,.docx,.ppt,.pptx,.jpg,.jpeg,.png"
                           disabled={uploading || files.length >= 5}
                           onChange={(e) => onPick(e.target.files)}
                           className="block w-full text-sm file:mr-3 file:rounded-md file:border file:border-line file:bg-white file:px-3 file:py-1.5 file:text-sm file:font-medium"
                         />
                         <p className="mt-1.5 text-sm text-muted">
-                          PDF, Word, PowerPoint, JPG or PNG. Up to 10 MB each, 5
-                          files at most.{uploading && " Uploading…"}
+                          {t("student:x.pdf_word_powerpoint_jpg_or_png_up_to_10_mb_each")}{uploading && t("student:x.uploading")}
                         </p>
                         {uploadError && (
                           <div className="mt-2">
@@ -325,7 +324,7 @@ export default function AssignmentDetail() {
                             loading={act.busy}
                             disabled={uploading}
                           >
-                            {latest ? "Resubmit" : "Hand in"}
+                            {latest ? t("student:x.resubmit") : t("student:x.hand_in")}
                           </Button>
                         </div>
                         {editing && (
@@ -334,7 +333,7 @@ export default function AssignmentDetail() {
                             onClick={() => setEditing(false)}
                             className="rounded-lg border border-line px-4 py-2.5 font-medium"
                           >
-                            Cancel
+                            {t("student:x.cancel")}
                           </button>
                         )}
                       </div>

@@ -8,6 +8,7 @@ import {
 } from "../../components/ui";
 import { api } from "../../lib/api";
 import { useAction, useFetch } from "../../lib/useFetch";
+import { useTranslation } from "react-i18next";
 
 interface Prefs {
   categories: { key: string; label: string; inApp: boolean; email: boolean }[];
@@ -16,6 +17,7 @@ interface Prefs {
 
 // Same page for every role.
 export default function NotificationPreferences() {
+  const { t } = useTranslation();
   const d = useFetch<Prefs>("/family/preferences");
   const act = useAction();
   const [rows, setRows] = useState<Prefs["categories"]>([]);
@@ -47,27 +49,27 @@ export default function NotificationPreferences() {
   return (
     <>
       <PageHeader
-        title="Notification preferences"
-        intro="Choose what you want to hear about, and how."
+        title={t("shared:x.notification_preferences")}
+        intro={t("shared:x.choose_what_you_want_to_hear_about_and_how")}
       />
       <DataState loading={d.loading} error={d.error}>
         {d.data && (
           <Card>
             <div className="space-y-4">
               {act.error && <Alert tone="error">{act.error}</Alert>}
-              {saved && <Alert tone="success">Saved.</Alert>}
+              {saved && <Alert tone="success">{t("shared:x.saved")}</Alert>}
               <table className="w-full text-sm">
-                <caption className="sr-only">Notification choices</caption>
+                <caption className="sr-only">{t("shared:x.notification_choices")}</caption>
                 <thead>
                   <tr>
                     <th scope="col" className="py-2 text-left">
-                      What
+                      {t("shared:x.what")}
                     </th>
                     <th scope="col" className="px-3 text-center">
-                      In the app
+                      {t("shared:x.in_the_app")}
                     </th>
                     <th scope="col" className="px-3 text-center">
-                      By email
+                      {t("shared:x.by_email")}
                     </th>
                   </tr>
                 </thead>
@@ -83,7 +85,7 @@ export default function NotificationPreferences() {
                       <td className="text-center">
                         <input
                           type="checkbox"
-                          aria-label={`${r.label}, in the app`}
+                          aria-label={t("shared:x.label_in_the_app", { label: r.label })}
                           checked={r.inApp}
                           onChange={() => flip(r.key, "inApp")}
                         />
@@ -91,7 +93,7 @@ export default function NotificationPreferences() {
                       <td className="text-center">
                         <input
                           type="checkbox"
-                          aria-label={`${r.label}, by email`}
+                          aria-label={t("shared:x.label_by_email", { label: r.label })}
                           checked={r.email}
                           onChange={() => flip(r.key, "email")}
                         />
@@ -102,7 +104,7 @@ export default function NotificationPreferences() {
               </table>
               <p className="text-xs text-muted">{d.data.alwaysOn}</p>
               <Button onClick={save} loading={act.busy}>
-                Save preferences
+                {t("shared:x.save_preferences")}
               </Button>
             </div>
           </Card>

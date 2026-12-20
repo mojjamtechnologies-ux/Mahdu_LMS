@@ -6,6 +6,7 @@ import { api } from "../lib/api";
 import { Alert, Badge, Card, DataState, Field } from "./ui";
 import AvatarUploader from "./AvatarUploader";
 import PreferenceControls from "./PreferenceControls";
+import { tl } from "../i18n";
 
 interface Profile {
   id: string; email: string; role: "admin" | "teacher" | "student" | "parent"; status: string; firstName: string; lastName: string; phone: string | null;
@@ -53,7 +54,7 @@ export default function ProfileCard() {
               <dl>
                 <Row label={t("details.name")}>{data.firstName} {data.lastName}</Row>
                 <Row label={t("details.email")}><bdi>{data.email}</bdi></Row>
-                <Row label={t("details.status")}><Badge tone={data.status === "active" ? "good" : "warn"}>{data.status}</Badge></Row>
+                <Row label={t("details.status")}><Badge tone={data.status === "active" ? "good" : "warn"}>{tl(data.status)}</Badge></Row>
                 {data.admissionNumber && <Row label={t("details.admission")}><bdi>{data.admissionNumber}</bdi></Row>}
                 {data.staffNumber && <Row label={t("details.staff")}><bdi>{data.staffNumber}</bdi></Row>}
                 {data.className && <Row label={t("details.class")}><bdi>{data.className}</bdi></Row>}

@@ -2,14 +2,16 @@ import { Link } from "react-router-dom";
 import { Card, DataState, Empty, PageHeader } from "../../components/ui";
 import type { TeacherAssignment } from "../../lib/types";
 import { useFetch } from "../../lib/useFetch";
+import { useTranslation } from "react-i18next";
 
 export default function TeacherHome() {
+  const { t } = useTranslation();
   const a = useFetch<TeacherAssignment[]>("/teachers/me/assignments");
   return (
     <>
       <PageHeader
-        title="My classes"
-        intro="The classes and subjects you teach this session. You can post lesson notes and video lessons for these."
+        title={t("teacher:x.my_classes")}
+        intro={t("teacher:x.the_classes_and_subjects_you_teach_this_session")}
       />
       <Card>
         <DataState loading={a.loading} error={a.error}>
@@ -27,8 +29,7 @@ export default function TeacherHome() {
             </ul>
           ) : (
             <Empty>
-              You have not been assigned any classes yet. The school
-              administrator assigns these.
+              {t("teacher:x.you_have_not_been_assigned_any_classes_yet_the")}
             </Empty>
           )}
         </DataState>
@@ -38,14 +39,13 @@ export default function TeacherHome() {
               className="font-medium text-brand-700 underline"
               to="/teacher/notes"
             >
-              Write a lesson note
-            </Link>{" "}
-            or{" "}
+              {t("teacher:x.write_a_lesson_note")}
+            </Link>{" "}{t("teacher:x.or")}{" "}
             <Link
               className="font-medium text-brand-700 underline"
               to="/teacher/videos"
             >
-              add a video lesson
+              {t("teacher:x.add_a_video_lesson")}
             </Link>
             .
           </p>

@@ -15,6 +15,7 @@ import { fmtDay } from "../../lib/format";
 import type { AttendanceSummary } from "../../lib/types";
 import { useFetch } from "../../lib/useFetch";
 import { useTerms } from "../../lib/useTerms";
+import i18n from "../../i18n";
 
 // Read only: the student's own record for a term. Explaining an absence is for parents.
 export default function StudentAttendance() {
@@ -30,19 +31,19 @@ export default function StudentAttendance() {
   return (
     <>
       <PageHeader
-        title="My attendance"
-        intro="Your daily attendance for each term. If a day is wrong, tell your form teacher. Your parent or guardian can send the school a reason for a day you missed."
+        title={i18n.t("student:x.my_attendance")}
+        intro={i18n.t("student:x.your_daily_attendance_for_each_term_if_a_day_is")}
       />
       <DataState loading={t.loading} error={t.error}>
         {!t.terms.length ? (
           <Card>
-            <Empty>The school has not set up its semesters yet.</Empty>
+            <Empty>{i18n.t("student:x.the_school_has_not_set_up_its_semesters_yet")}</Empty>
           </Card>
         ) : (
           <>
             <div className="mb-6 sm:max-w-xs">
               <Select
-                label="Semester"
+                label={i18n.t("student:x.semester")}
                 value={termId}
                 onChange={(e) => setPick(e.target.value)}
               >
@@ -57,7 +58,7 @@ export default function StudentAttendance() {
               {s && !s.opened ? (
                 <Card>
                   <Empty>
-                    No attendance has been recorded for you in this semester yet.
+                    {i18n.t("student:x.no_attendance_has_been_recorded_for_you_in_this")}
                   </Empty>
                 </Card>
               ) : (
@@ -65,23 +66,23 @@ export default function StudentAttendance() {
                   <div className="space-y-6">
                     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
                       <Stat
-                        label="School days"
+                        label={i18n.t("student:x.school_days")}
                         value={s.opened}
-                        hint="register taken"
+                        hint={i18n.t("student:x.register_taken")}
                       />
                       <Stat
-                        label="Present"
+                        label={i18n.t("student:x.present")}
                         value={s.present}
-                        hint={s.late ? `including ${s.late} late` : undefined}
+                        hint={s.late ? i18n.t("student:x.including_late_late", { late: s.late }) : undefined}
                       />
-                      <Stat label="Late" value={s.late} />
+                      <Stat label={i18n.t("student:x.late")} value={s.late} />
                       <Stat
-                        label="Absent"
+                        label={i18n.t("student:x.absent")}
                         value={s.absent}
-                        hint={s.excused ? `${s.excused} excused` : undefined}
+                        hint={s.excused ? i18n.t("student:x.excused_excused", { excused: s.excused }) : undefined}
                       />
                       <Stat
-                        label="Attendance"
+                        label={i18n.t("student:x.attendance")}
                         value={
                           s.percentPresent === null
                             ? "-"
@@ -89,13 +90,13 @@ export default function StudentAttendance() {
                         }
                       />
                     </div>
-                    <Card title="Days missed or late">
+                    <Card title={i18n.t("student:x.days_missed_or_late")}>
                       {days.length ? (
                         <Table>
                           <thead>
                             <tr>
-                              <Th>Day</Th>
-                              <Th>Recorded as</Th>
+                              <Th>{i18n.t("student:x.day")}</Th>
+                              <Th>{i18n.t("student:x.recorded_as")}</Th>
                             </tr>
                           </thead>
                           <tbody>
@@ -110,7 +111,7 @@ export default function StudentAttendance() {
                                       d.status === "absent" ? "bad" : "warn"
                                     }
                                   >
-                                    {d.status === "absent" ? "Absent" : "Late"}
+                                    {d.status === "absent" ? i18n.t("student:x.absent") : i18n.t("student:x.late")}
                                   </Badge>
                                 </Td>
                               </tr>
@@ -119,7 +120,7 @@ export default function StudentAttendance() {
                         </Table>
                       ) : (
                         <Empty>
-                          You have no absences or late arrivals this term.
+                          {i18n.t("student:x.you_have_no_absences_or_late_arrivals_this_term")}
                         </Empty>
                       )}
                     </Card>

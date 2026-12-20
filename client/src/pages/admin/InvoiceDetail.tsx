@@ -23,8 +23,11 @@ import { fmtDate, fmtDateTime, naira, toKobo } from "../../lib/format";
 import type { InvoiceDetail } from "../../lib/types";
 import { useAction, useFetch } from "../../lib/useFetch";
 import { ReminderSummary, type ReminderResult } from "./Invoices";
+import { useTranslation } from "react-i18next";
+import i18n from "../../i18n";
 
 export default function InvoiceDetailPage() {
+  const { t } = useTranslation("admin");
   const { id = "" } = useParams();
   const inv = useFetch<InvoiceDetail>(`/fees/invoices/${id}`);
   const d = inv.data;
@@ -73,7 +76,7 @@ export default function InvoiceDetailPage() {
       )
     ) {
       setPaid(
-        `Payment of ${naira(kobo)} recorded. The parent has been notified.`,
+        t("admin:x.payment_of_amount_recorded_the_parent_has_been", { amount: naira(kobo) }),
       );
       setPf({ amount: "", method: pf.method, reference: "", note: "" });
       inv.reload();
@@ -154,7 +157,7 @@ export default function InvoiceDetailPage() {
           className="font-medium text-brand-700 underline"
           to="/admin/invoices"
         >
-          All invoices
+          {t("admin:x.all_invoices")}
         </Link>
       </p>
       <DataState loading={inv.loading && !d} error={inv.error}>
@@ -167,26 +170,26 @@ export default function InvoiceDetailPage() {
             <div className="mb-6 flex flex-wrap items-center gap-3">
               <InvoiceStatus i={d} />
               <span className="text-sm text-muted">
-                Total {naira(d.totalKobo)} · Paid {naira(d.paidKobo)} ·{" "}
+                {t("admin:x.total_naira_paid_naira2", { naira: naira(d.totalKobo), naira2: naira(d.paidKobo) })}{" "}
                 <span className="font-semibold text-ink">
-                  Balance {naira(d.balanceKobo)}
+                  {t("admin:x.balance_naira", { naira: naira(d.balanceKobo) })}
                 </span>
               </span>
               {!closed && d.balanceKobo > 0 && (
                 <SmallButton onClick={remind} disabled={rem.busy}>
-                  Remind parent
+                  {t("admin:x.remind_parent")}
                 </SmallButton>
               )}
               <DownloadPdfButton
                 path={`/pdf/invoices/${id}`}
                 filename={`statement-${d.number}.pdf`}
-                label="Download statement (PDF)"
+                label={t("admin:x.download_statement_pdf")}
               />
             </div>
             {closed && (
               <div className="mb-6">
                 <Alert tone="error">
-                  This invoice was cancelled
+                  {t("admin:x.this_invoice_was_cancelled")}
                   {d.cancelReason ? `: ${d.cancelReason}` : ""}.
                 </Alert>
               </div>
@@ -203,12 +206,12 @@ export default function InvoiceDetailPage() {
             )}
 
             <div className="grid gap-6 2xl:grid-cols-2">
-              <Card title="What is being charged">
+              <Card title={t("admin:x.what_is_being_charged")}>
                 <Table>
                   <thead>
                     <tr>
-                      <Th>Item</Th>
-                      <Th>Amount</Th>
+                      <Th>{t("admin:x.item")}</Th>
+                      <Th>{t("admin:x.amount")}</Th>
                     </tr>
                   </thead>
                   <tbody>
@@ -223,8 +226,8 @@ export default function InvoiceDetailPage() {
                                 tone={l.kind === "discount" ? "good" : "warn"}
                               >
                                 {l.kind === "discount"
-                                  ? "Discount"
-                                  : "Extra charge"}
+                                  ? t("admin:x.discount")
+                                  : t("admin:x.extra_charge")}
                               </Badge>
                             </>
                           )}
@@ -241,7 +244,7 @@ export default function InvoiceDetailPage() {
                       </tr>
                     ))}
                     <tr>
-                      <Td className="font-semibold">Total</Td>
+                      <Td className="font-semibold">{t("admin:x.total")}</Td>
                       <Td className="font-semibold">{naira(d.totalKobo)}</Td>
                     </tr>
                   </tbody>
@@ -253,29 +256,29 @@ export default function InvoiceDetailPage() {
                     noValidate
                   >
                     <p className="font-medium sm:col-span-2">
-                      Add a discount or extra charge
+                      {t("admin:x.add_a_discount_or_extra_charge")}
                     </p>
                     <Select
-                      label="Type"
+                      label={t("admin:x.type")}
                       value={lf.kind}
                       onChange={(e) => setLf({ ...lf, kind: e.target.value })}
                     >
-                      <option value="discount">Discount</option>
-                      <option value="charge">Extra charge</option>
+                      <option value="discount">{t("admin:x.discount")}</option>
+                      <option value="charge">{t("admin:x.extra_charge")}</option>
                     </Select>
                     <Field
-                      label="Amount (₦)"
+                      label={t("admin:x.amount_2")}
                       inputMode="decimal"
                       value={lf.amount}
                       error={
                         lf.amount && toKobo(lf.amount) === null
-                          ? "Enter an amount like 5000"
+                          ? t("admin:x.enter_an_amount_like_5000")
                           : line.fields.amountKobo
                       }
                       onChange={(e) => setLf({ ...lf, amount: e.target.value })}
                     />
                     <Field
-                      label="Description"
+                      label={t("admin:x.description")}
                       value={lf.description}
                       error={line.fields.description}
                       onChange={(e) =>
@@ -283,7 +286,7 @@ export default function InvoiceDetailPage() {
                       }
                     />
                     <Field
-                      label="Reason (kept on record)"
+                      label={t("admin:x.reason_kept_on_record")}
                       value={lf.reason}
                       error={line.fields.reason}
                       onChange={(e) => setLf({ ...lf, reason: e.target.value })}
@@ -296,7 +299,7 @@ export default function InvoiceDetailPage() {
                       )}
                       <div className="max-w-xs">
                         <Button type="submit" loading={line.busy}>
-                          Add to invoice
+                          {t("admin:x.add_to_invoice")}
                         </Button>
                       </div>
                     </div>
@@ -304,14 +307,14 @@ export default function InvoiceDetailPage() {
                 )}
               </Card>
 
-              <Card title="Payments">
+              <Card title={t("admin:x.payments")}>
                 {d.payments.length ? (
                   <Table>
                     <thead>
                       <tr>
-                        <Th>Date</Th>
-                        <Th>Amount</Th>
-                        <Th>How</Th>
+                        <Th>{t("admin:x.date")}</Th>
+                        <Th>{t("admin:x.amount")}</Th>
+                        <Th>{t("admin:x.how")}</Th>
                         <Th />
                       </tr>
                     </thead>
@@ -336,7 +339,7 @@ export default function InvoiceDetailPage() {
                               <div className="text-muted">{p.reference}</div>
                             )}
                             {p.reversed && (
-                              <div>Reversed: {p.reverseReason}</div>
+                              <div>{t("admin:x.reversed_reversereason", { reverseReason: p.reverseReason })}</div>
                             )}
                           </Td>
                           <Td className="whitespace-nowrap text-right no-underline">
@@ -345,7 +348,7 @@ export default function InvoiceDetailPage() {
                                 className="mr-3 font-medium text-brand-700 underline"
                                 to={`/admin/receipts/${p.id}`}
                               >
-                                Receipt
+                                {t("admin:x.receipt")}
                               </Link>
                             )}
                             {!p.reversed && (
@@ -353,7 +356,7 @@ export default function InvoiceDetailPage() {
                                 <DownloadPdfButton
                                   path={`/pdf/receipts/${p.id}`}
                                   filename={`receipt-${p.receiptNumber}.pdf`}
-                                  label="PDF"
+                                  label={t("admin:x.pdf")}
                                 />
                               </span>
                             )}
@@ -365,7 +368,7 @@ export default function InvoiceDetailPage() {
                                   setRevReason("");
                                 }}
                               >
-                                Reverse
+                                {t("admin:x.reverse")}
                               </SmallButton>
                             )}
                           </Td>
@@ -374,13 +377,13 @@ export default function InvoiceDetailPage() {
                     </tbody>
                   </Table>
                 ) : (
-                  <Empty>No payments recorded yet.</Empty>
+                  <Empty>{t("admin:x.no_payments_recorded_yet")}</Empty>
                 )}
                 {revId && (
                   <div className="mt-4 space-y-3 rounded-lg border border-red-200 bg-red-50 p-4">
-                    <p className="font-medium">Reverse this payment?</p>
+                    <p className="font-medium">{t("admin:x.reverse_this_payment")}</p>
                     <Field
-                      label="Reason (kept on record)"
+                      label={t("admin:x.reason_kept_on_record")}
                       value={revReason}
                       onChange={(e) => setRevReason(e.target.value)}
                     />
@@ -391,10 +394,10 @@ export default function InvoiceDetailPage() {
                         onClick={reverse}
                         disabled={rev.busy || revReason.trim().length < 3}
                       >
-                        Reverse payment
+                        {t("admin:x.reverse_payment")}
                       </SmallButton>
                       <SmallButton onClick={() => setRevId("")}>
-                        Keep it
+                        {t("admin:x.keep_it")}
                       </SmallButton>
                     </div>
                   </div>
@@ -406,40 +409,40 @@ export default function InvoiceDetailPage() {
                     noValidate
                   >
                     <p className="font-medium sm:col-span-2">
-                      Record a payment received
+                      {t("admin:x.record_a_payment_received")}
                     </p>
                     <Field
-                      label="Amount (₦)"
+                      label={t("admin:x.amount_2")}
                       inputMode="decimal"
                       placeholder={nairaPlaceholder(d.balanceKobo)}
                       value={pf.amount}
                       error={
                         amountBad
-                          ? "Enter an amount like 50000 or 50000.50"
+                          ? t("admin:x.enter_an_amount_like_50000_or_50000_50")
                           : pay.fields.amountKobo
                       }
                       onChange={(e) => setPf({ ...pf, amount: e.target.value })}
                     />
                     <Select
-                      label="How was it paid?"
+                      label={t("admin:x.how_was_it_paid")}
                       value={pf.method}
                       onChange={(e) => setPf({ ...pf, method: e.target.value })}
                     >
-                      <option value="cash">Cash</option>
-                      <option value="bank_transfer">Bank transfer</option>
-                      <option value="pos">POS</option>
-                      <option value="other">Other</option>
+                      <option value="cash">{t("admin:x.cash")}</option>
+                      <option value="bank_transfer">{t("admin:x.bank_transfer")}</option>
+                      <option value="pos">{t("admin:x.pos")}</option>
+                      <option value="other">{t("admin:x.other")}</option>
                     </Select>
                     <Field
-                      label="Reference (optional)"
-                      hint="Transfer or teller number"
+                      label={t("admin:x.reference_optional")}
+                      hint={t("admin:x.transfer_or_teller_number")}
                       value={pf.reference}
                       onChange={(e) =>
                         setPf({ ...pf, reference: e.target.value })
                       }
                     />
                     <Field
-                      label="Note (optional)"
+                      label={t("admin:x.note_optional")}
                       value={pf.note}
                       onChange={(e) => setPf({ ...pf, note: e.target.value })}
                     />
@@ -460,7 +463,7 @@ export default function InvoiceDetailPage() {
                           loading={pay.busy}
                           disabled={!pf.amount || amountBad}
                         >
-                          Record payment
+                          {t("admin:x.record_payment")}
                         </Button>
                       </div>
                     </div>
@@ -475,18 +478,18 @@ export default function InvoiceDetailPage() {
 
             {!closed && (
               <div className="mt-6 grid gap-6 2xl:grid-cols-2">
-                <Card title="Payment deadline">
+                <Card title={t("admin:x.payment_deadline")}>
                   <div className="flex flex-wrap items-end gap-3">
                     <div className="w-48">
                       <Field
-                        label="Pay by"
+                        label={t("admin:x.pay_by")}
                         type="date"
                         value={dueDate || d.dueDate || ""}
                         onChange={(e) => setDueDate(e.target.value)}
                       />
                     </div>
                     <SmallButton onClick={saveDue} disabled={due.busy}>
-                      Save deadline
+                      {t("admin:x.save_deadline")}
                     </SmallButton>
                   </div>
                   {due.error && (
@@ -496,11 +499,11 @@ export default function InvoiceDetailPage() {
                   )}
                 </Card>
                 {d.paidKobo === 0 && (
-                  <Card title="Cancel this invoice">
+                  <Card title={t("admin:x.cancel_this_invoice")}>
                     {cancelling ? (
                       <div className="space-y-3">
                         <Field
-                          label="Reason (kept on record)"
+                          label={t("admin:x.reason_kept_on_record")}
                           value={cancelReason}
                           onChange={(e) => setCancelReason(e.target.value)}
                         />
@@ -515,24 +518,23 @@ export default function InvoiceDetailPage() {
                               cancel.busy || cancelReason.trim().length < 3
                             }
                           >
-                            Cancel invoice
+                            {t("admin:x.cancel_invoice")}
                           </SmallButton>
                           <SmallButton onClick={() => setCancelling(false)}>
-                            Keep it
+                            {t("admin:x.keep_it")}
                           </SmallButton>
                         </div>
                       </div>
                     ) : (
                       <>
                         <p className="mb-3 text-sm text-muted">
-                          Use this if the invoice was raised by mistake or the
-                          student has left. It cannot take payments afterwards.
+                          {t("admin:x.use_this_if_the_invoice_was_raised_by_mistake")}
                         </p>
                         <SmallButton
                           tone="danger"
                           onClick={() => setCancelling(true)}
                         >
-                          Cancel invoice…
+                          {t("admin:x.cancel_invoice_2")}
                         </SmallButton>
                       </>
                     )}
@@ -542,7 +544,7 @@ export default function InvoiceDetailPage() {
             )}
             {d.guardians && (
               <div className="mt-6">
-                <Card title="Guardians who will be notified">
+                <Card title={t("admin:x.guardians_who_will_be_notified")}>
                   {d.guardians.length ? (
                     <ul className="text-sm">
                       {d.guardians.map((g) => (
@@ -557,9 +559,7 @@ export default function InvoiceDetailPage() {
                     </ul>
                   ) : (
                     <Empty>
-                      No guardian is linked to this student, so reminders and
-                      payment notices have nobody to go to. Link one under
-                      Guardians.
+                      {t("admin:x.no_guardian_is_linked_to_this_student_so")}
                     </Empty>
                   )}
                 </Card>
@@ -571,4 +571,4 @@ export default function InvoiceDetailPage() {
     </>
   );
 }
-const nairaPlaceholder = (kobo: number) => `Up to ${naira(kobo)}`;
+const nairaPlaceholder = (kobo: number) => i18n.t("admin:x.up_to_naira", { naira: naira(kobo) });

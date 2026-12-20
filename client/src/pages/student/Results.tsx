@@ -4,14 +4,17 @@ import { ReportCard } from "../../components/ReportCard";
 import { fmtDateTime } from "../../lib/format";
 import type { PublishedTerm, ReportCardData } from "../../lib/types";
 import { useFetch } from "../../lib/useFetch";
+import { useTranslation } from "react-i18next";
+import i18n from "../../i18n";
 
 export function StudentResults() {
+  const { t } = useTranslation();
   const list = useFetch<PublishedTerm[]>("/students/me/report-cards");
   return (
     <>
       <PageHeader
-        title="My results"
-        intro="Your report cards, once your school has published them."
+        title={t("student:x.my_results")}
+        intro={t("student:x.your_report_cards_once_your_school_has")}
       />
       <DataState loading={list.loading} error={list.error}>
         {list.data?.length ? (
@@ -27,7 +30,7 @@ export function StudentResults() {
                       {t.sessionName} · {t.termName}
                     </span>
                     <span className="text-sm text-muted">
-                      Published {fmtDateTime(t.publishedAt)}
+                      {i18n.t("student:x.published_datetime", { dateTime: fmtDateTime(t.publishedAt) })}
                     </span>
                   </Link>
                 </li>
@@ -37,8 +40,7 @@ export function StudentResults() {
         ) : (
           <Card>
             <Empty>
-              No report cards have been published yet. You will get a
-              notification when your results are ready.
+              {t("student:x.no_report_cards_have_been_published_yet_you")}
             </Empty>
           </Card>
         )}
@@ -47,6 +49,7 @@ export function StudentResults() {
   );
 }
 export function StudentReportCard() {
+  const { t } = useTranslation();
   const { termId = "" } = useParams();
   const card = useFetch<ReportCardData>(`/students/me/report-cards/${termId}`);
   return (
@@ -56,7 +59,7 @@ export function StudentReportCard() {
           className="font-medium text-brand-700 underline"
           to="/student/results"
         >
-          All report cards
+          {t("student:x.all_report_cards")}
         </Link>
       </p>
       <DataState loading={card.loading} error={card.error}>

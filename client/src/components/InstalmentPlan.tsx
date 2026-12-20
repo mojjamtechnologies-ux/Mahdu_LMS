@@ -3,6 +3,8 @@ import { Alert, Badge, Button, Card, Field, Select, SmallButton } from "./ui";
 import { api } from "../lib/api";
 import { fmtDate, naira, nairaInput, toKobo } from "../lib/format";
 import { useAction, useFetch } from "../lib/useFetch";
+import { useTranslation } from "react-i18next";
+import i18n from "../i18n";
 
 interface Item {
   position: number;
@@ -39,10 +41,10 @@ const tone = (s: Item["status"]) =>
       ? "warn"
       : undefined;
 const label: Record<Item["status"], string> = {
-  paid: "Paid",
-  partial: "Part paid",
-  overdue: "Overdue",
-  upcoming: "Upcoming",
+  get paid() { return i18n.t("shared:x.paid"); },
+  get partial() { return i18n.t("shared:x.part_paid"); },
+  get overdue() { return i18n.t("shared:x.overdue"); },
+  get upcoming() { return i18n.t("shared:x.upcoming"); },
 };
 const kobo = (v: string) => toKobo(v) ?? 0; // your toKobo returns null for text that is not an amount
 
@@ -54,6 +56,7 @@ export default function InstalmentPlan({
   invoiceId: string;
   role: "admin" | "parent";
 }) {
+  const { t } = useTranslation();
   const base = `/instalments/${role}/invoice/${invoiceId}`;
   const d = useFetch<Plan>(base);
   const act = useAction();
@@ -109,7 +112,7 @@ export default function InstalmentPlan({
   const clear = async () => {
     if (
       window.confirm(
-        "Remove the instalment plan? Payments already recorded are not affected.",
+        t("shared:x.remove_the_instalment_plan_payments_already"),
       ) &&
       (await act.run(() => api(base, { method: "DELETE" })))
     )
@@ -126,7 +129,7 @@ export default function InstalmentPlan({
   };
 
   return (
-    <Card title="Instalment plan">
+    <Card title={t("shared:x.instalment_plan")}>
       {act.error && (
         <div className="mb-3">
           <Alert tone="error">{act.error}</Alert>
@@ -137,17 +140,16 @@ export default function InstalmentPlan({
           {p.outOfDate && (
             <div className="mb-3">
               <Alert tone="error">
-                The invoice total changed after this plan was made (plan{" "}
-                {naira(p.planTotalKobo)}, invoice {naira(p.totalKobo)}).{" "}
+                {t("shared:x.the_invoice_total_changed_after_this_plan_was", { naira: naira(p.planTotalKobo), naira2: naira(p.totalKobo) })}{" "}
                 {role === "admin"
-                  ? "Please rebuild the plan."
-                  : "The school will update it."}
+                  ? t("shared:x.please_rebuild_the_plan")
+                  : t("shared:x.the_school_will_update_it")}
               </Alert>
             </div>
           )}
           <table className="w-full text-sm">
             <caption className="sr-only">
-              Instalments for invoice {p.number}
+              {t("shared:x.instalments_for_invoice_number", { number: p.number })}
             </caption>
             <thead>
               <tr>
@@ -155,16 +157,16 @@ export default function InstalmentPlan({
                   #
                 </th>
                 <th scope="col" className="text-left">
-                  Due
+                  {t("shared:x.due")}
                 </th>
                 <th scope="col" className="text-right">
-                  Amount
+                  {t("shared:x.amount")}
                 </th>
                 <th scope="col" className="text-right">
-                  Still to pay
+                  {t("shared:x.still_to_pay")}
                 </th>
                 <th scope="col" className="text-right">
-                  Status
+                  {t("shared:x.status")}
                 </th>
               </tr>
             </thead>
@@ -183,13 +185,12 @@ export default function InstalmentPlan({
             </tbody>
           </table>
           <p className="mt-2 text-xs text-muted">
-            Payments are matched to the earliest instalment first. Paying the
-            whole balance early is always fine.
+            {t("shared:x.payments_are_matched_to_the_earliest_instalment")}
           </p>
           {role === "admin" && p.invoiceOpen && (
             <div className="mt-3 flex gap-2">
-              <SmallButton onClick={startEdit}>Change plan</SmallButton>
-              <SmallButton onClick={clear}>Remove plan</SmallButton>
+              <SmallButton onClick={startEdit}>{t("shared:x.change_plan")}</SmallButton>
+              <SmallButton onClick={clear}>{t("shared:x.remove_plan")}</SmallButton>
             </div>
           )}
         </>
@@ -204,16 +205,16 @@ export default function InstalmentPlan({
               setEditing(true);
             }}
           >
-            Set up an instalment plan
+            {t("shared:x.set_up_an_instalment_plan")}
           </Button>
         ) : (
-          <p className="text-sm text-muted">This invoice is cancelled.</p>
+          <p className="text-sm text-muted">{t("shared:x.this_invoice_is_cancelled")}</p>
         ))}
       {editing && role === "admin" && (
         <div className="space-y-3">
           <div className="grid gap-3 sm:grid-cols-4">
             <Select
-              label="Instalments"
+              label={t("shared:x.instalments")}
               value={count}
               onChange={(e) => setCount(e.target.value)}
             >
@@ -224,13 +225,13 @@ export default function InstalmentPlan({
               ))}
             </Select>
             <Field
-              label="First due date"
+              label={t("shared:x.first_due_date")}
               type="date"
               value={first}
               onChange={(e) => setFirst(e.target.value)}
             />
             <Field
-              label="Days between"
+              label={t("shared:x.days_between")}
               type="number"
               min={7}
               max={120}
@@ -239,7 +240,7 @@ export default function InstalmentPlan({
             />
             <div className="flex items-end">
               <Button onClick={suggest} disabled={!first} loading={act.busy}>
-                Split equally
+                {t("shared:x.split_equally")}
               </Button>
             </div>
           </div>
@@ -248,7 +249,7 @@ export default function InstalmentPlan({
               {rows.map((r, k) => (
                 <div key={k} className="grid items-end gap-3 sm:grid-cols-2">
                   <Field
-                    label={`Instalment ${k + 1}: due date`}
+                    label={t("shared:x.instalment_n_due_date", { n: k + 1 })}
                     type="date"
                     value={r.dueDate}
                     onChange={(e) =>
@@ -260,7 +261,7 @@ export default function InstalmentPlan({
                     }
                   />
                   <Field
-                    label="Amount (naira)"
+                    label={t("shared:x.amount_naira")}
                     inputMode="decimal"
                     value={r.naira}
                     onChange={(e) =>
@@ -276,10 +277,10 @@ export default function InstalmentPlan({
               <p
                 className={`text-sm ${sum === p.totalKobo ? "text-green-800" : "text-red-700"}`}
               >
-                Total {naira(sum)} of invoice {naira(p.totalKobo)}
+                {t("shared:x.total_naira_of_invoice_naira2", { naira: naira(sum), naira2: naira(p.totalKobo) })}
                 {sum === p.totalKobo
                   ? " ✓"
-                  : `: ${sum > p.totalKobo ? "over" : "short"} by ${naira(Math.abs(sum - p.totalKobo))}`}
+                  : `: ${sum > p.totalKobo ? t("shared:x.over_by_amount", { amount: naira(sum - p.totalKobo) }) : t("shared:x.short_by_amount", { amount: naira(p.totalKobo - sum) })}`}
               </p>
               <div className="flex gap-2">
                 <Button
@@ -287,14 +288,14 @@ export default function InstalmentPlan({
                   loading={act.busy}
                   disabled={sum !== p.totalKobo}
                 >
-                  Save plan
+                  {t("shared:x.save_plan")}
                 </Button>
-                <Button onClick={() => setEditing(false)}>Cancel</Button>
+                <Button onClick={() => setEditing(false)}>{t("shared:x.cancel")}</Button>
               </div>
             </>
           )}
           {rows.length === 0 && (
-            <Button onClick={() => setEditing(false)}>Cancel</Button>
+            <Button onClick={() => setEditing(false)}>{t("shared:x.cancel")}</Button>
           )}
         </div>
       )}

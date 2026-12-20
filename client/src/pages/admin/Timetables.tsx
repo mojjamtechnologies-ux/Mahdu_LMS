@@ -22,6 +22,8 @@ import type {
   Subject,
 } from "../../lib/types";
 import { useAction, useFetch } from "../../lib/useFetch";
+import { useTranslation } from "react-i18next";
+import { tl } from "../../i18n";
 
 const DAY_NAMES = [
   "Monday",
@@ -51,6 +53,7 @@ type ExamEntry = {
 };
 
 export default function Timetables() {
+  const { t } = useTranslation("admin");
   const sessions = useFetch<Session[]>("/academic/sessions");
   const current =
     sessions.data?.find((s) => s.isCurrent) ?? sessions.data?.[0] ?? null;
@@ -183,30 +186,29 @@ export default function Timetables() {
   return (
     <>
       <PageHeader
-        title="Timetables and exams"
+        title={t("timetables.title")}
         intro={
           current
-            ? `Plan the timetable and exam calendar for ${current.name}.`
-            : "Set up a current session before scheduling classes and exams."
+            ? t("timetables.planIntro", { name: current.name })
+            : t("timetables.setupIntro")
         }
       />
       {!sessions.loading && !current && (
         <div className="mb-4">
           <Alert tone="error">
-            No current session exists yet. Create one under Sessions and semesters
-            first.
+            {t("timetables.noCurrent")}
           </Alert>
         </div>
       )}
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
-        <Card title="Class plan">
+        <Card title={t("timetables.classPlan")}>
           <Select
-            label="Class"
+            label={t("timetables.class")}
             value={classId}
             onChange={(e) => setClassId(e.target.value)}
             disabled={!classes.data?.length}
           >
-            <option value="">Choose a class</option>
+            <option value="">{t("timetables.chooseClass")}</option>
             {classes.data?.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -215,7 +217,7 @@ export default function Timetables() {
           </Select>
           {!classId && (
             <div className="mt-4">
-              <Empty>No class selected yet.</Empty>
+              <Empty>{t("timetables.noClassSelected")}</Empty>
             </div>
           )}
           {classId && (
@@ -227,7 +229,7 @@ export default function Timetables() {
                   noValidate
                 >
                   <Select
-                    label="Day"
+                    label={t("timetables.day")}
                     value={ttForm.dayOfWeek}
                     onChange={(e) =>
                       setTtForm({ ...ttForm, dayOfWeek: e.target.value })
@@ -235,12 +237,12 @@ export default function Timetables() {
                   >
                     {DAY_NAMES.map((day, index) => (
                       <option key={day} value={index + 1}>
-                        {day}
+                        {tl(day)}
                       </option>
                     ))}
                   </Select>
                   <Select
-                    label="Period"
+                    label={t("timetables.period")}
                     value={ttForm.periodNumber}
                     onChange={(e) =>
                       setTtForm({ ...ttForm, periodNumber: e.target.value })
@@ -253,13 +255,13 @@ export default function Timetables() {
                     ))}
                   </Select>
                   <Select
-                    label="Subject"
+                    label={t("timetables.subject")}
                     value={ttForm.subjectId}
                     onChange={(e) =>
                       setTtForm({ ...ttForm, subjectId: e.target.value })
                     }
                   >
-                    <option value="">Choose subject</option>
+                    <option value="">{t("timetables.chooseSubject")}</option>
                     {subjectList.data?.map((s) => (
                       <option key={s.id} value={s.id}>
                         {s.name}
@@ -267,13 +269,13 @@ export default function Timetables() {
                     ))}
                   </Select>
                   <Select
-                    label="Teacher (optional)"
+                    label={t("timetables.teacherOptional")}
                     value={ttForm.teacherId}
                     onChange={(e) =>
                       setTtForm({ ...ttForm, teacherId: e.target.value })
                     }
                   >
-                    <option value="">No teacher yet</option>
+                    <option value="">{t("timetables.noTeacher")}</option>
                     {teachers.data?.items.map((t) => (
                       <option key={t.id} value={t.id}>
                         {t.firstName} {t.lastName}
@@ -282,21 +284,21 @@ export default function Timetables() {
                   </Select>
                   <div className="md:col-span-4">
                     <Button type="submit" disabled={!ttForm.subjectId}>
-                      Add timetable slot
+                      {t("timetables.addSlot")}
                     </Button>
                   </div>
                 </form>
                 <div>
                   <div className="mb-3 flex items-center justify-between gap-3">
                     <h3 className="font-display text-lg font-bold">
-                      Current timetable
+                      {t("timetables.current")}
                     </h3>
                     {ttEntries.length > 0 && (
                       <SmallButton
                         onClick={() => setTtEntries([])}
                         tone="danger"
                       >
-                        Clear
+                        {t("timetables.clear")}
                       </SmallButton>
                     )}
                   </div>
@@ -308,10 +310,10 @@ export default function Timetables() {
                       <Table>
                         <thead>
                           <tr>
-                            <Th>Day</Th>
-                            <Th>Period</Th>
-                            <Th>Subject</Th>
-                            <Th>Teacher</Th>
+                            <Th>{t("timetables.day")}</Th>
+                            <Th>{t("timetables.period")}</Th>
+                            <Th>{t("timetables.subject")}</Th>
+                            <Th>{t("timetables.teacher")}</Th>
                             <Th />
                           </tr>
                         </thead>
@@ -327,9 +329,9 @@ export default function Timetables() {
                               <tr
                                 key={`${entry.dayOfWeek}-${entry.periodNumber}-${index}`}
                               >
-                                <Td>{DAY_NAMES[entry.dayOfWeek - 1]}</Td>
+                                <Td>{t(`timetables.days.${DAY_NAMES[entry.dayOfWeek - 1].toLowerCase()}`)}</Td>
                                 <Td>{entry.periodNumber}</Td>
-                                <Td>{subject?.name ?? "Unknown subject"}</Td>
+                                <Td>{subject?.name ?? t("timetables.unknownSubject")}</Td>
                                 <Td>
                                   {teacher
                                     ? `${teacher.firstName} ${teacher.lastName}`
@@ -344,7 +346,7 @@ export default function Timetables() {
                                       )
                                     }
                                   >
-                                    Remove
+                                    {t("timetables.remove")}
                                   </SmallButton>
                                 </Td>
                               </tr>
@@ -354,8 +356,7 @@ export default function Timetables() {
                       </Table>
                     ) : (
                       <Empty>
-                        No timetable entries yet. Add one or more slots for this
-                        class.
+                        {t("timetables.noEntries")}
                       </Empty>
                     )}
                   </DataState>
@@ -370,7 +371,7 @@ export default function Timetables() {
                       loading={saveTT.busy}
                       disabled={!ttEntries.length}
                     >
-                      Save timetable
+                      {t("timetables.saveTimetable")}
                     </Button>
                   </div>
                 </div>
@@ -379,9 +380,9 @@ export default function Timetables() {
           )}
         </Card>
 
-        <Card title="Examination schedule">
+        <Card title={t("timetables.examSchedule")}>
           {!classId ? (
-            <Empty>Select a class to plan exams.</Empty>
+            <Empty>{t("timetables.selectClass")}</Empty>
           ) : (
             <div className="space-y-6">
               <form
@@ -390,13 +391,13 @@ export default function Timetables() {
                 noValidate
               >
                 <Select
-                  label="Subject"
+                  label={t("timetables.subject")}
                   value={examForm.subjectId}
                   onChange={(e) =>
                     setExamForm({ ...examForm, subjectId: e.target.value })
                   }
                 >
-                  <option value="">Choose a subject</option>
+                  <option value="">{t("timetables.chooseSubject")}</option>
                   {subjectList.data?.map((s) => (
                     <option key={s.id} value={s.id}>
                       {s.name}
@@ -405,7 +406,7 @@ export default function Timetables() {
                 </Select>
                 <div className="grid gap-4 md:grid-cols-2">
                   <Field
-                    label="Exam date"
+                    label={t("timetables.examDate")}
                     type="date"
                     value={examForm.examDate}
                     onChange={(e) =>
@@ -413,7 +414,7 @@ export default function Timetables() {
                     }
                   />
                   <Field
-                    label="Starts at"
+                    label={t("timetables.startsAt")}
                     type="time"
                     value={examForm.startsAt}
                     onChange={(e) =>
@@ -423,7 +424,7 @@ export default function Timetables() {
                 </div>
                 <div className="grid gap-4 md:grid-cols-2">
                   <Field
-                    label="Duration (minutes)"
+                    label={t("timetables.duration")}
                     type="number"
                     min={15}
                     step={15}
@@ -436,7 +437,7 @@ export default function Timetables() {
                     }
                   />
                   <Field
-                    label="Venue"
+                    label={t("timetables.venue")}
                     value={examForm.venue}
                     onChange={(e) =>
                       setExamForm({ ...examForm, venue: e.target.value })
@@ -447,21 +448,21 @@ export default function Timetables() {
                   type="submit"
                   disabled={!examForm.subjectId || !examForm.examDate}
                 >
-                  Add exam
+                  {t("timetables.addExam")}
                 </Button>
               </form>
 
               <div>
                 <div className="mb-3 flex items-center justify-between gap-3">
                   <h3 className="font-display text-lg font-bold">
-                    Exam calendar
+                    {t("timetables.calendar")}
                   </h3>
                   {examEntries.length > 0 && (
                     <SmallButton
                       onClick={() => setExamEntries([])}
                       tone="danger"
                     >
-                      Clear
+                      {t("admin:x.clear")}
                     </SmallButton>
                   )}
                 </div>
@@ -470,10 +471,10 @@ export default function Timetables() {
                     <Table>
                       <thead>
                         <tr>
-                          <Th>Subject</Th>
-                          <Th>Date</Th>
-                          <Th>Time</Th>
-                          <Th>Venue</Th>
+                          <Th>{t("timetables.subject")}</Th>
+                          <Th>{t("timetables.date")}</Th>
+                          <Th>{t("timetables.time")}</Th>
+                          <Th>{t("timetables.venue")}</Th>
                           <Th />
                         </tr>
                       </thead>
@@ -486,7 +487,7 @@ export default function Timetables() {
                             <tr
                               key={`${entry.subjectId}-${entry.examDate}-${entry.startsAt}-${index}`}
                             >
-                              <Td>{subject?.name ?? "Unknown subject"}</Td>
+                              <Td>{subject?.name ?? t("timetables.unknownSubject")}</Td>
                               <Td>{entry.examDate}</Td>
                               <Td>
                                 {entry.startsAt} ({entry.durationMinutes}m)
@@ -501,7 +502,7 @@ export default function Timetables() {
                                     )
                                   }
                                 >
-                                  Remove
+                                  {t("timetables.remove")}
                                 </SmallButton>
                               </Td>
                             </tr>
@@ -510,7 +511,7 @@ export default function Timetables() {
                       </tbody>
                     </Table>
                   ) : (
-                    <Empty>No exam dates entered yet.</Empty>
+                    <Empty>{t("timetables.noExamDates")}</Empty>
                   )}
                 </DataState>
                 {saveExam.error && (
@@ -524,7 +525,7 @@ export default function Timetables() {
                     loading={saveExam.busy}
                     disabled={!examEntries.length}
                   >
-                    Save exam schedule
+                    {t("timetables.saveExamSchedule")}
                   </Button>
                 </div>
               </div>
@@ -534,7 +535,7 @@ export default function Timetables() {
       </div>
       {className && (
         <p className="mt-6 text-sm text-muted">
-          This schedule applies to {className} in the selected session.
+          {t("timetables.appliesTo", { className })}
         </p>
       )}
     </>

@@ -5,8 +5,10 @@ import { Alert, Button, Field } from "../components/ui";
 import { api } from "../lib/api";
 import { fieldErrors, messageOf } from "../lib/forms";
 import PortalFooter from "../components/PortalFooter";
+import { useTranslation } from "react-i18next";
 
 export default function ForgotPassword() {
+  const { t } = useTranslation();
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
   const [fields, setFields] = useState<Record<string, string>>({});
@@ -31,24 +33,23 @@ export default function ForgotPassword() {
 
   return (
     <AuthLayout
-      title="Reset your password"
-      intro="Enter your email and we will send a reset link if an account exists for it."
+      title={t("shared:x.reset_your_password")}
+      intro={t("shared:x.enter_your_email_and_we_will_send_a_reset_link")}
     >
       {sent ? (
         <div className="space-y-5">
           <Alert tone="success">
-            If that email belongs to an account, a reset link is on its way. The
-            link works for 1 hour.
+            {t("shared:x.if_that_email_belongs_to_an_account_a_reset")}
           </Alert>
           <Link to="/login" className="font-medium text-brand-700 underline">
-            Back to sign in
+            {t("shared:x.back_to_sign_in")}
           </Link>
         </div>
       ) : (
         <form onSubmit={onSubmit} className="space-y-5" noValidate>
           {error && <Alert tone="error">{error}</Alert>}
           <Field
-            label="Email"
+            label={t("shared:x.email")}
             type="email"
             autoComplete="username"
             value={email}
@@ -57,11 +58,11 @@ export default function ForgotPassword() {
             required
           />
           <Button type="submit" loading={busy}>
-            Send reset link
+            {t("shared:x.send_reset_link")}
           </Button>
           <p className="text-sm">
             <Link className="font-medium text-brand-700 underline" to="/login">
-              Back to sign in
+              {t("shared:x.back_to_sign_in")}
             </Link>
           </p>
         </form>

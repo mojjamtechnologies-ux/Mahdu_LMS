@@ -7,21 +7,23 @@ import type { MyInvoiceSummary } from "../../lib/types";
 import { useFetch } from "../../lib/useFetch";
 import { ExamList } from "../../components/schedule/parts";
 import type { ExamPaper } from "../../lib/types";
+import { useTranslation } from "react-i18next";
 
 export default function StudentHome() {
+  const { t } = useTranslation();
   const c = useFetch<MyClass>("/students/me/class");
   const fees = useFetch<MyInvoiceSummary[]>("/students/me/invoices");
   const exams = useFetch<ExamPaper[]>("/students/me/exams?scope=upcoming");
   return (
     <>
-      <PageHeader title="My class" />
+      <PageHeader title={t("student:x.my_class")} />
       <Card>
         <DataState loading={c.loading} error={c.error}>
           {c.data?.className ? (
             <>
               <p className="text-2xl font-semibold">{c.data.className}</p>
-              <p className="text-muted">{c.data.sessionName} session</p>
-              <h2 className="mt-6 font-display text-lg font-bold">Subjects</h2>
+              <p className="text-muted">{t("student:x.sessionname_session", { sessionName: c.data.sessionName })}</p>
+              <h2 className="mt-6 font-display text-lg font-bold">{t("student:x.subjects")}</h2>
               {c.data.subjects.length ? (
                 <div className="mt-2 flex flex-wrap gap-2">
                   {c.data.subjects.map((s) => (
@@ -35,7 +37,7 @@ export default function StudentHome() {
                 </div>
               ) : (
                 <p className="mt-2 text-muted">
-                  Your class has no subjects set up yet.
+                  {t("student:x.your_class_has_no_subjects_set_up_yet")}
                 </p>
               )}
               <p className="mt-6 text-sm">
@@ -43,28 +45,27 @@ export default function StudentHome() {
                   className="font-medium text-brand-700 underline"
                   to="/student/learning"
                 >
-                  Go to your lessons
+                  {t("student:x.go_to_your_lessons")}
                 </Link>
               </p>
             </>
           ) : (
             <Empty>
-              You have not been placed in a class for this session yet. Please
-              contact the school office.
+              {t("student:x.you_have_not_been_placed_in_a_class_for_this")}
             </Empty>
           )}
         </DataState>
       </Card>
       {!!exams.data?.length && (
         <div className="mt-6">
-          <Card title="Upcoming examinations">
+          <Card title={t("student:x.upcoming_examinations")}>
             <ExamList papers={exams.data.slice(0, 5)} emptyText="" />
             <p className="mt-3 text-sm">
               <Link
                 className="font-medium text-brand-700 underline"
                 to="/student/exams"
               >
-                See all examinations
+                {t("student:x.see_all_examinations")}
               </Link>
             </p>
           </Card>
@@ -72,7 +73,7 @@ export default function StudentHome() {
       )}
       {!!fees.data?.length && (
         <div className="mt-6">
-          <Card title="School fees">
+          <Card title={t("student:x.school_fees")}>
             <ul className="divide-y divide-line">
               {fees.data.map((i) => (
                 <li
@@ -83,16 +84,15 @@ export default function StudentHome() {
                     {i.sessionName} {i.termName}
                     {i.dueDate ? (
                       <span className="text-sm text-muted">
-                        {" "}
-                        · pay by {fmtDate(i.dueDate)}
+                        {" "}{t("student:x.pay_by_date", { date: fmtDate(i.dueDate) })}
                       </span>
                     ) : null}
                   </span>
                   <span className="text-right">
                     <span className="mr-2 font-medium">
                       {i.balanceKobo > 0
-                        ? `${naira(i.balanceKobo)} to pay`
-                        : "Paid"}
+                        ? t("student:x.naira_to_pay", { naira: naira(i.balanceKobo) })
+                        : t("student:x.paid")}
                     </span>
                     <InvoiceStatus i={i} />
                   </span>
@@ -100,8 +100,7 @@ export default function StudentHome() {
               ))}
             </ul>
             <p className="mt-3 text-sm text-muted">
-              Your parent or guardian pays your fees. Ask them if you have
-              questions.
+              {t("student:x.your_parent_or_guardian_pays_your_fees_ask_them")}
             </p>
           </Card>
         </div>

@@ -43,7 +43,9 @@ const KEY = "id_card_template";
 // Defaults come from the same environment settings the PDF receipts use, so nothing school-specific is hard-coded here.
 export const defaultTemplate = (): CardTemplate => ({
   schoolName: process.env.SCHOOL_NAME || "Mahdu Rahmah",
-  address: process.env.SCHOOL_ADDRESS || "",
+  address:
+    process.env.SCHOOL_ADDRESS ||
+    "9A, Baale Street, Via Isolo-Mushin Road, Isolo, Lagos, Nigeria",
   phone: process.env.SCHOOL_PHONE || "",
   email: process.env.SCHOOL_EMAIL || "",
   primaryColor: "#438F17",

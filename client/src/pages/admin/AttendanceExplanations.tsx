@@ -1,11 +1,17 @@
-import { PageHeader } from '../../components/ui';
-import ExplanationQueue from '../../components/attendance/ExplanationQueue';
-import { AttendanceTabs } from '../../components/attendance/parts';
+import { PageHeader } from "../../components/ui";
+import ExplanationQueue from "../../components/attendance/ExplanationQueue";
+import { AttendanceTabs } from "../../components/attendance/parts";
+import { useTranslation } from "react-i18next";
 
 export default function AdminExplanations() {
+  const { t } = useTranslation("admin");
+
   return (
     <>
-      <PageHeader title="Absence explanations" intro="Explanations from parents for every class. Form teachers see their own class; you can reply to any of them." />
+      <PageHeader
+        title={t("portal.absenceExplanations")}
+        intro={t("portal.absenceIntro")}
+      />
       <AttendanceTabs role="admin" />
       <ExplanationQueue />
     </>

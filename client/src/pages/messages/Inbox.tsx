@@ -10,6 +10,7 @@ import {
 import { fmtDateTime } from "../../lib/format";
 import type { MessageThreadSummary, Paged } from "../../lib/types";
 import { useFetch } from "../../lib/useFetch";
+import { useTranslation } from "react-i18next";
 
 // Shared by the parent, teacher and administrator portals. `base` is '/parent', '/teacher' or '/admin'.
 export default function MessagesInbox({
@@ -19,6 +20,7 @@ export default function MessagesInbox({
   base: string;
   canStart?: boolean;
 }) {
+  const { t } = useTranslation();
   const [status, setStatus] = useState("");
   const [page, setPage] = useState(1);
   const list = useFetch<Paged<MessageThreadSummary>>(
@@ -27,13 +29,13 @@ export default function MessagesInbox({
   return (
     <>
       <PageHeader
-        title="Messages"
+        title={t("messages.title")}
         intro={
           base === "/admin"
-            ? "Conversations sent to the school office."
+            ? t("messages.officeIntro")
             : base === "/parent"
-              ? "Write to your child’s teachers or to the school office."
-              : "Conversations with parents and guardians of pupils you teach."
+              ? t("messages.parentIntro")
+              : t("messages.teacherIntro")
         }
       />
       {canStart && (
@@ -42,52 +44,60 @@ export default function MessagesInbox({
             to={`${base}/messages/new`}
             className="inline-block rounded-lg bg-brand-700 px-4 py-2 text-sm font-medium text-white"
           >
-            New message
+            {t("messages.newMessage")}
           </Link>
         </p>
       )}
       <div className="mb-4 max-w-xs">
         <Select
-          label="Show"
+          label={t("messages.show")}
           value={status}
           onChange={(e) => {
             setStatus(e.target.value);
             setPage(1);
           }}
         >
-          <option value="">All conversations</option>
-          <option value="open">Open</option>
-          <option value="closed">Closed</option>
+          <option value="">{t("messages.all")}</option>
+          <option value="open">{t("messages.open")}</option>
+          <option value="closed">{t("messages.closed")}</option>
         </Select>
       </div>
       <DataState loading={list.loading} error={list.error}>
         {list.data && list.data.items.length === 0 ? (
-          <Empty>No conversations yet.</Empty>
+          <Empty>{t("messages.noConversations")}</Empty>
         ) : (
           <ul className="space-y-2">
-            {list.data?.items.map((t) => (
-              <li key={t.id}>
+            {list.data?.items.map((thread) => (
+              <li key={thread.id}>
                 <Link
-                  to={`${base}/messages/${t.id}`}
+                  to={`${base}/messages/${thread.id}`}
                   className="block rounded-xl border border-line bg-white p-4 hover:border-brand-700"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-2">
-                    <p className={t.unread ? "font-semibold" : "font-medium"}>
-                      {t.subject}
+                    <p
+                      className={
+                        thread.unread ? "font-semibold" : "font-medium"
+                      }
+                    >
+                      {thread.subject}
                     </p>
                     <div className="flex gap-2">
-                      {t.unread && <Badge tone="good">New</Badge>}
-                      {t.status === "closed" && <Badge>Closed</Badge>}
+                      {thread.unread && (
+                        <Badge tone="good">{t("messages.new")}</Badge>
+                      )}
+                      {thread.status === "closed" && (
+                        <Badge>{t("messages.closed")}</Badge>
+                      )}
                     </div>
                   </div>
                   <p className="text-sm text-muted">
-                    About {t.studentName} ·{" "}
-                    {base === "/parent" ? t.staffName : t.parentName} ·{" "}
-                    {fmtDateTime(t.lastMessageAt)}
+                    {t("messages.about")} {thread.studentName} ·{" "}
+                    {base === "/parent" ? thread.staffName : thread.parentName}{" "}
+                    · {fmtDateTime(thread.lastMessageAt)}
                   </p>
-                  {t.lastSnippet && (
+                  {thread.lastSnippet && (
                     <p className="mt-1 truncate text-sm text-muted">
-                      {t.lastSnippet}
+                      {thread.lastSnippet}
                     </p>
                   )}
                 </Link>
@@ -102,17 +112,20 @@ export default function MessagesInbox({
               onClick={() => setPage(page - 1)}
               className="rounded border border-line px-3 py-1 disabled:opacity-40"
             >
-              Previous
+              {t("messages.previous")}
             </button>
             <span>
-              Page {page} of {Math.ceil(list.data.total / list.data.pageSize)}
+              {t("messages.page", {
+                page,
+                pages: Math.ceil(list.data.total / list.data.pageSize),
+              })}
             </span>
             <button
               disabled={page * list.data.pageSize >= list.data.total}
               onClick={() => setPage(page + 1)}
               className="rounded border border-line px-3 py-1 disabled:opacity-40"
             >
-              Next
+              {t("messages.next")}
             </button>
           </div>
         )}

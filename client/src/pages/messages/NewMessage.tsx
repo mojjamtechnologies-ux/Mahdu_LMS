@@ -14,8 +14,10 @@ import {
 import { api } from "../../lib/api";
 import type { ParentContact, TeacherContact } from "../../lib/types";
 import { useAction, useFetch } from "../../lib/useFetch";
+import { useTranslation } from "react-i18next";
 
 export default function NewMessage({ base }: { base: "/parent" | "/teacher" }) {
+  const { t } = useTranslation();
   const nav = useNavigate();
   const act = useAction();
   const contacts = useFetch<ParentContact[] | TeacherContact[]>(
@@ -29,16 +31,16 @@ export default function NewMessage({ base }: { base: "/parent" | "/teacher" }) {
       ? ((contacts.data as ParentContact[] | undefined)?.flatMap((k) => [
           {
             v: `${k.studentId}|office`,
-            label: `${k.studentName}: School office`,
+            label: `${k.studentName}: ${t("messages.schoolOffice")}`,
           },
-          ...k.teachers.map((t) => ({
-            v: `${k.studentId}|${t.id}`,
-            label: `${k.studentName}: ${t.name} (${t.isFormTeacher ? "form teacher" : t.subjects.join(", ")})`,
+          ...k.teachers.map((teacher) => ({
+            v: `${k.studentId}|${teacher.id}`,
+            label: `${k.studentName}: ${teacher.name} (${teacher.isFormTeacher ? t("messages.formTeacher") : teacher.subjects.join(", ")})`,
           })),
         ]) ?? [])
       : ((contacts.data as TeacherContact[] | undefined)?.map((c) => ({
           v: `${c.parentId}|${c.studentId}`,
-          label: `${c.parentName}, parent of ${c.studentName} (${c.className})`,
+          label: `${c.parentName}, ${t("messages.parentOf")} ${c.studentName} (${c.className})`,
         })) ?? []);
   const send = async () => {
     const [a, b] = pick.split("|");
@@ -61,28 +63,30 @@ export default function NewMessage({ base }: { base: "/parent" | "/teacher" }) {
   return (
     <>
       <PageHeader
-        title="New message"
+        title={t("messages.newTitle")}
         intro={
           base === "/parent"
-            ? "You can write to the school office, or to teachers who teach your child."
-            : "You can write to parents of pupils you teach."
+            ? t("messages.parentNewIntro")
+            : t("messages.teacherNewIntro")
         }
       />
       <DataState loading={contacts.loading} error={contacts.error}>
         {options.length === 0 ? (
-          <Empty>There is nobody you can write to yet.</Empty>
+          <Empty>{t("messages.nobody")}</Empty>
         ) : (
           <Card>
             <div className="space-y-4">
               {act.error && <Alert tone="error">{act.error}</Alert>}
               <Select
                 label={
-                  base === "/parent" ? "Who is this for?" : "Parent or guardian"
+                  base === "/parent"
+                    ? t("Who is this for?")
+                    : t("Parent or guardian")
                 }
                 value={pick}
                 onChange={(e) => setPick(e.target.value)}
               >
-                <option value="">Choose…</option>
+                <option value="">{t("messages.choose")}</option>
                 {options.map((o) => (
                   <option key={o.v} value={o.v}>
                     {o.label}
@@ -90,28 +94,25 @@ export default function NewMessage({ base }: { base: "/parent" | "/teacher" }) {
                 ))}
               </Select>
               <Field
-                label="Subject"
+                label={t("messages.subject")}
                 maxLength={150}
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
               />
               <TextArea
-                label="Message"
+                label={t("messages.message")}
                 rows={6}
                 maxLength={4000}
                 value={text}
                 onChange={(e) => setText(e.target.value)}
               />
-              <p className="text-xs text-muted">
-                Messages are kept by the school and may be reviewed by the
-                administrators for safeguarding.
-              </p>
+              <p className="text-xs text-muted">{t("messages.safeguarding")}</p>
               <Button
                 onClick={send}
                 loading={act.busy}
                 disabled={!pick || !subject.trim() || !text.trim()}
               >
-                Send
+                {t("messages.send")}
               </Button>
             </div>
           </Card>

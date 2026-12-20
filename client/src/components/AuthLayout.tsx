@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import PreferenceControls from "./PreferenceControls";
 import Logo from "./Logo";
+import { schoolAddressOf } from "../i18n";
 
 export function AuthLayout({
   title,
@@ -13,7 +14,7 @@ export function AuthLayout({
   intro?: string;
   children: ReactNode;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   return (
     <div className="grid min-h-screen lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
       <aside className="flex flex-col justify-between bg-brand-500 p-8 text-white lg:p-14">
@@ -30,7 +31,7 @@ export function AuthLayout({
         </div>
         <div className="space-y-3">
           <address className="text-sm not-italic text-brand-100">
-            [School Address]
+            {schoolAddressOf(i18n.language)}
           </address>
           <Link
             to="/"

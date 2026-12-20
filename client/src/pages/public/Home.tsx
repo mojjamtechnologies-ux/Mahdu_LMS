@@ -5,9 +5,10 @@ import type { SiteData } from "../../lib/types";
 import { usePageTitle } from "../../lib/usePageTitle";
 import { usePublic } from "../../lib/useFetch";
 import { useTranslation } from "react-i18next";
+import { schoolAddressOf } from "../../i18n";
 
 export default function Home() {
-  const { t } = useTranslation("public");
+  const { t, i18n } = useTranslation("public");
   usePageTitle("");
   const s = usePublic<SiteData>("/public/site");
   const d = s.data;
@@ -134,7 +135,9 @@ export default function Home() {
           <h2 className="font-display text-2xl font-bold">
             {t("home.visitUs")}
           </h2>
-          <address className="mt-2 not-italic">{d.school.address}</address>
+          <address className="mt-2 not-italic">
+            {schoolAddressOf(i18n.language)}
+          </address>
           <p className="mt-3">
             <Link
               className="font-medium text-brand-700 underline"

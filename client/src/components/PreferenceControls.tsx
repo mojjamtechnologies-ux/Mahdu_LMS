@@ -22,7 +22,7 @@ export default function PreferenceControls({ variant = "full", onDark = false }:
       <div className="flex items-center gap-1">
         <button type="button" onClick={() => setPref(next)} aria-label={`${t("theme.label")}: ${t(`theme.${pref}`)}`} title={`${t("theme.label")}: ${t(`theme.${pref}`)}`}
           className={`rounded-md border px-2 py-1 text-xs font-medium ${base}`}>
-          {pref === "dark" ? "☾" : pref === "light" ? "☀" : "Auto"}
+          {pref === "dark" ? "☾" : pref === "light" ? "☀" : t("shared:x.auto")}
         </button>
         <button type="button" onClick={() => setLanguage(lang === "ar" ? "en" : "ar")} aria-label={t("language.label")}
           className={`rounded-md border px-2 py-1 text-xs font-medium ${base}`}>

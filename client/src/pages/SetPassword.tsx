@@ -5,9 +5,11 @@ import { Alert, Button, Field } from "../components/ui";
 import { api } from "../lib/api";
 import { fieldErrors, messageOf } from "../lib/forms";
 import PortalFooter from "../components/PortalFooter";
+import { useTranslation } from "react-i18next";
 
 // One component serves both "activate account" and "reset password": same form, different endpoint and wording.
 export default function SetPassword({ mode }: { mode: "activate" | "reset" }) {
+  const { t } = useTranslation();
   const token = useSearchParams()[0].get("token") ?? "";
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -19,15 +21,15 @@ export default function SetPassword({ mode }: { mode: "activate" | "reset" }) {
   const copy =
     mode === "activate"
       ? {
-          title: "Activate your account",
-          intro: "Choose a password to finish setting up your account.",
-          action: "Activate account",
+          title: t("shared:x.activate_your_account"),
+          intro: t("shared:x.choose_a_password_to_finish_setting_up_your"),
+          action: t("shared:x.activate_account"),
           path: "/auth/activate",
         }
       : {
-          title: "Choose a new password",
-          intro: "You will be signed out of all devices after this.",
-          action: "Save new password",
+          title: t("shared:x.choose_a_new_password"),
+          intro: t("shared:x.you_will_be_signed_out_of_all_devices_after_this"),
+          action: t("shared:x.save_new_password"),
           path: "/auth/reset-password",
         };
 
@@ -36,7 +38,7 @@ export default function SetPassword({ mode }: { mode: "activate" | "reset" }) {
     setError("");
     setFields({});
     if (password !== confirm) {
-      setFields({ confirm: "The two passwords do not match" });
+      setFields({ confirm: t("shared:x.the_two_passwords_do_not_match") });
       return;
     }
     setBusy(true);
@@ -55,8 +57,7 @@ export default function SetPassword({ mode }: { mode: "activate" | "reset" }) {
     return (
       <AuthLayout title={copy.title}>
         <Alert tone="error">
-          This link is incomplete. Open the full link from your email, or ask
-          the school office for a new one.
+          {t("shared:x.this_link_is_incomplete_open_the_full_link_from")}
         </Alert>
       </AuthLayout>
     );
@@ -64,17 +65,17 @@ export default function SetPassword({ mode }: { mode: "activate" | "reset" }) {
   if (done) {
     return (
       <AuthLayout
-        title={mode === "activate" ? "Account activated" : "Password changed"}
+        title={mode === "activate" ? t("shared:x.account_activated") : t("shared:x.password_changed")}
       >
         <div className="space-y-5">
           <Alert tone="success">
-            You can now sign in with your new password.
+            {t("shared:x.you_can_now_sign_in_with_your_new_password")}
           </Alert>
           <Link
             to="/login"
             className="block rounded-lg bg-brand-500 px-4 py-2.5 text-center font-semibold text-white hover:bg-brand-600"
           >
-            Go to sign in
+            {t("shared:x.go_to_sign_in")}
           </Link>
         </div>
       </AuthLayout>
@@ -85,17 +86,17 @@ export default function SetPassword({ mode }: { mode: "activate" | "reset" }) {
       <form onSubmit={onSubmit} className="space-y-5" noValidate>
         {error && <Alert tone="error">{error}</Alert>}
         <Field
-          label="New password"
+          label={t("shared:x.new_password")}
           type="password"
           autoComplete="new-password"
           value={password}
           error={fields.password}
-          hint="At least 10 characters, with a letter and a number."
+          hint={t("shared:x.at_least_10_characters_with_a_letter_and_a")}
           onChange={(e) => setPassword(e.target.value)}
           required
         />
         <Field
-          label="Confirm password"
+          label={t("shared:x.confirm_password")}
           type="password"
           autoComplete="new-password"
           value={confirm}

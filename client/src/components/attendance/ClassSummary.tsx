@@ -3,6 +3,7 @@ import { Card, DataState, Empty, Select, Table, Td, Th } from "../ui";
 import type { ClassSummaryData } from "../../lib/types";
 import { useFetch } from "../../lib/useFetch";
 import { useTerms } from "../../lib/useTerms";
+import i18n from "../../i18n";
 
 // A term's attendance for one class, one row per student. "Present" includes late arrivals, as on the parent's page.
 export default function ClassSummary({
@@ -25,13 +26,13 @@ export default function ClassSummary({
     <DataState loading={t.loading} error={t.error}>
       {!t.terms.length ? (
         <Card>
-          <Empty>The school has not set up its semesters yet.</Empty>
+          <Empty>{i18n.t("shared:x.the_school_has_not_set_up_its_semesters_yet")}</Empty>
         </Card>
       ) : (
         <>
           <div className="mb-6 grid gap-4 sm:max-w-xl sm:grid-cols-2">
             <Select
-              label="Class"
+              label={i18n.t("shared:x.class")}
               value={classId}
               onChange={(e) => setClassPick(e.target.value)}
             >
@@ -42,7 +43,7 @@ export default function ClassSummary({
               ))}
             </Select>
             <Select
-              label="Semester"
+              label={i18n.t("shared:x.semester")}
               value={termId}
               onChange={(e) => setTermPick(e.target.value)}
             >
@@ -56,19 +57,19 @@ export default function ClassSummary({
           <DataState loading={data.loading && !d} error={data.error}>
             {d && (
               <Card
-                title={`${classes.find((c) => c.classId === classId)?.className ?? ""} · ${d.registersTaken} register${d.registersTaken === 1 ? "" : "s"} taken`}
+                title={`${classes.find((c) => c.classId === classId)?.className ?? ""} · ${i18n.t("shared:x.registers_taken", { count: d.registersTaken })}`}
               >
                 {d.students.length ? (
                   <Table>
                     <thead>
                       <tr>
-                        <Th>Student</Th>
-                        <Th>School days</Th>
-                        <Th>Present</Th>
-                        <Th>Late</Th>
-                        <Th>Absent</Th>
-                        <Th>Excused</Th>
-                        <Th>Attendance</Th>
+                        <Th>{i18n.t("shared:x.student")}</Th>
+                        <Th>{i18n.t("shared:x.school_days")}</Th>
+                        <Th>{i18n.t("shared:x.present")}</Th>
+                        <Th>{i18n.t("shared:x.late")}</Th>
+                        <Th>{i18n.t("shared:x.absent")}</Th>
+                        <Th>{i18n.t("shared:x.excused")}</Th>
+                        <Th>{i18n.t("shared:x.attendance")}</Th>
                       </tr>
                     </thead>
                     <tbody>
@@ -95,12 +96,10 @@ export default function ClassSummary({
                     </tbody>
                   </Table>
                 ) : (
-                  <Empty>No students were in this class for that term.</Empty>
+                  <Empty>{i18n.t("shared:x.no_students_were_in_this_class_for_that_term")}</Empty>
                 )}
                 <p className="mt-4 text-sm text-muted">
-                  "School days" counts the registers that listed the student.
-                  "Present" includes late arrivals. "Excused" is absences whose
-                  explanation was accepted.
+                  {i18n.t("shared:x.school_days_counts_the_registers_that_listed")}
                 </p>
               </Card>
             )}

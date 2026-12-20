@@ -11,6 +11,8 @@ import {
 import { api } from "../../lib/api";
 import { fmtDateTime } from "../../lib/format";
 import { useAction, useFetch } from "../../lib/useFetch";
+import { useTranslation } from "react-i18next";
+import { tl } from "../../i18n";
 
 interface Row {
   id: string;
@@ -28,6 +30,7 @@ interface Row {
 }
 
 export default function StudentQuizzes() {
+  const { t } = useTranslation();
   const d = useFetch<Row[]>("/quizzes/student");
   const nav = useNavigate();
   const act = useAction();
@@ -47,7 +50,7 @@ export default function StudentQuizzes() {
   };
   return (
     <>
-      <PageHeader title="Quizzes" intro="Quizzes set by your teachers." />
+      <PageHeader title={t("student:x.quizzes")} intro={t("student:x.quizzes_set_by_your_teachers")} />
       {act.error && (
         <div className="mb-3">
           <Alert tone="error">{act.error}</Alert>
@@ -55,7 +58,7 @@ export default function StudentQuizzes() {
       )}
       <DataState loading={d.loading} error={d.error}>
         {d.data && d.data.length === 0 ? (
-          <Empty>No quizzes yet.</Empty>
+          <Empty>{t("student:x.no_quizzes_yet")}</Empty>
         ) : (
           <ul className="space-y-2">
             {d.data?.map((q) => (
@@ -70,25 +73,15 @@ export default function StudentQuizzes() {
                           : undefined
                       }
                     >
-                      {q.state === "in_progress" ? "in progress" : q.state}
+                      {q.state === "in_progress" ? t("student:x.in_progress") : tl(q.state, "student")}
                     </Badge>
                   </div>
                   <p className="text-sm text-muted">
-                    {q.subject} · {q.questions} question
-                    {q.questions === 1 ? "" : "s"} ·{" "}
-                    {q.durationMinutes
-                      ? `${q.durationMinutes} minutes`
-                      : "no time limit"}{" "}
-                    · closes {fmtDateTime(q.closesAt)} · attempt{" "}
-                    {Math.min(
-                      q.attemptsUsed + (q.state === "open" ? 1 : 0),
-                      q.maxAttempts,
-                    )}{" "}
-                    of {q.maxAttempts}
+                    {[t("student:x.quiz_subject_questions", { subject: q.subject, count: q.questions }), q.durationMinutes ? t("student:x.minutes_count", { count: q.durationMinutes }) : t("student:x.no_time_limit"), t("student:x.closes_datetime", { dateTime: fmtDateTime(q.closesAt) }), t("student:x.attempt_n_of_max", { n: Math.min(q.attemptsUsed + (q.state === "open" ? 1 : 0), q.maxAttempts), max: q.maxAttempts })].join(" · ")}
                   </p>
                   {q.best !== null && (
                     <p className="text-sm">
-                      Best score{" "}
+                      {t("student:x.best_score")}{" "}
                       <b>
                         {q.best} / {q.maxScore}
                       </b>
@@ -97,7 +90,7 @@ export default function StudentQuizzes() {
                   {(q.state === "open" || q.state === "in_progress") && (
                     <div className="mt-2">
                       <Button onClick={() => start(q)} loading={act.busy}>
-                        {q.state === "in_progress" ? "Continue" : "Start quiz"}
+                        {q.state === "in_progress" ? t("student:x.continue") : t("student:x.start_quiz")}
                       </Button>
                     </div>
                   )}

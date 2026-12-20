@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   Alert,
   Card,
@@ -16,6 +17,7 @@ import { NOTIFICATIONS_CHANGED } from "../lib/useUnread";
 
 // One page for every role: each person only ever receives their own notifications from the server.
 export default function Notifications() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
   const [unreadOnly, setUnreadOnly] = useState(false);
   const [size, setSize] = useState(30);
@@ -62,8 +64,8 @@ export default function Notifications() {
   return (
     <>
       <PageHeader
-        title="Notifications"
-        intro="Updates from your school: new work, marks, lessons and reminders."
+        title={t("notifications.title")}
+        intro={t("notifications.intro")}
       />
       {act.error && (
         <div className="mb-4">
@@ -71,7 +73,11 @@ export default function Notifications() {
         </div>
       )}
       <Card
-        title={d ? `${d.unreadCount} unread` : "Notifications"}
+        title={
+          d
+            ? t("notifications.unread", { count: d.unreadCount })
+            : t("notifications.title")
+        }
         action={
           <div className="flex flex-wrap items-center gap-3">
             <label className="flex items-center gap-2 text-sm">
@@ -84,13 +90,13 @@ export default function Notifications() {
                   setSize(30);
                 }}
               />
-              Unread only
+              {t("notifications.unreadOnly")}
             </label>
             <SmallButton
               onClick={markAll}
               disabled={act.busy || !d?.unreadCount}
             >
-              Mark all as read
+              {t("notifications.markAllRead")}
             </SmallButton>
           </div>
         }
@@ -115,7 +121,9 @@ export default function Notifications() {
                         >
                           {n.title}
                           {!n.read && (
-                            <span className="sr-only"> (unread)</span>
+                            <span className="sr-only">
+                              {t("notifications.srUnread")}
+                            </span>
                           )}
                         </span>
                         {n.body && (
@@ -134,7 +142,7 @@ export default function Notifications() {
               {d.total > d.items.length && (
                 <div className="mt-4">
                   <SmallButton onClick={() => setSize((s) => s + 30)}>
-                    Show older notifications
+                    {t("notifications.showOlder")}
                   </SmallButton>
                 </div>
               )}
@@ -142,8 +150,8 @@ export default function Notifications() {
           ) : (
             <Empty>
               {unreadOnly
-                ? "You have no unread notifications."
-                : "No notifications yet. New work, marks and reminders will appear here."}
+                ? t("notifications.noUnread")
+                : t("notifications.none")}
             </Empty>
           )}
         </DataState>

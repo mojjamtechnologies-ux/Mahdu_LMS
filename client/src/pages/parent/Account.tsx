@@ -4,6 +4,9 @@ import { Alert, Badge, Button, Card, DataState, Empty, Field, PageHeader, Select
 import { api } from '../../lib/api';
 import { fmtDate } from '../../lib/format';
 import { useAction, useFetch } from '../../lib/useFetch';
+import { useTranslation } from "react-i18next";
+import i18n from "../../i18n";
+import { tl } from "../../i18n";
 
 interface Req { id: string; kind: 'relationship' | 'remove' | 'add'; status: string; studentName: string | null; proposedRelationship: string | null; childName: string | null; note: string; decisionNote: string | null; createdAt: string }
 interface Family {
@@ -11,10 +14,11 @@ interface Family {
   children: { studentId: string; name: string; relationship: string; isPrimary: boolean; className: string | null }[]; requests: Req[];
 }
 const REL = ['mother', 'father', 'guardian', 'other'];
-const KIND = { relationship: 'Correct a relationship', remove: 'Remove a child', add: 'Add a child' } as const;
+const KIND = { get relationship() { return i18n.t("parent:x.correct_a_relationship"); }, get remove() { return i18n.t("parent:x.remove_a_child"); }, get add() { return i18n.t("parent:x.add_a_child"); } } as const;
 const tone = (s: string) => (s === 'approved' ? 'good' : s === 'pending' ? 'warn' : undefined);
 
 export default function ParentAccount() {
+  const { t } = useTranslation();
   const d = useFetch<Family>('/family/me');
   const save = useAction(); const send = useAction(); const other = useAction();
   const [phone, setPhone] = useState(''); const [address, setAddress] = useState(''); const [saved, setSaved] = useState(false);
@@ -32,57 +36,57 @@ export default function ParentAccount() {
 
   return (
     <>
-      <PageHeader title="My account" intro="Your contact details, the children linked to you, and requests to correct them." />
-      <p className="mb-5 rounded-lg border border-line bg-surface px-4 py-3 text-sm"><Link className="font-medium text-brand-700 underline" to="/parent/profile">My profile</Link>: change your photograph, language and theme.</p>
+      <PageHeader title={t("parent:x.my_account")} intro={t("parent:x.your_contact_details_the_children_linked_to_you")} />
+      <p className="mb-5 rounded-lg border border-line bg-surface px-4 py-3 text-sm"><Link className="font-medium text-brand-700 underline" to="/parent/profile">{t("parent:x.my_profile")}</Link>{t("parent:x.change_your_photograph_language_and_theme")}</p>
       <DataState loading={d.loading} error={d.error}>
         {d.data && (
           <div className="space-y-6">
-            <Card title="Contact details">
+            <Card title={t("parent:x.contact_details")}>
               <div className="space-y-3">
-                {save.error && <Alert tone="error">{save.error}</Alert>}{saved && <Alert tone="success">Saved.</Alert>}
-                <p className="text-sm text-muted">{d.data.contact.firstName} {d.data.contact.lastName} · {d.data.contact.email}. To change your name or email address, please contact the school office.</p>
-                <Field label="Phone number" value={phone} maxLength={30} onChange={(e) => setPhone(e.target.value)} />
-                <TextArea label="Home address" rows={3} maxLength={300} value={address} onChange={(e) => setAddress(e.target.value)} />
-                <Button onClick={saveContact} loading={save.busy}>Save details</Button>
+                {save.error && <Alert tone="error">{save.error}</Alert>}{saved && <Alert tone="success">{t("parent:x.saved")}</Alert>}
+                <p className="text-sm text-muted">{t("parent:x.firstname_lastname_email_to_change_your_name_or", { firstName: d.data.contact.firstName, lastName: d.data.contact.lastName, email: d.data.contact.email })}</p>
+                <Field label={t("parent:x.phone_number")} value={phone} maxLength={30} onChange={(e) => setPhone(e.target.value)} />
+                <TextArea label={t("parent:x.home_address")} rows={3} maxLength={300} value={address} onChange={(e) => setAddress(e.target.value)} />
+                <Button onClick={saveContact} loading={save.busy}>{t("parent:x.save_details")}</Button>
               </div>
             </Card>
 
-            <Card title="Children linked to you">
-              {d.data.children.length === 0 ? <Empty>No children are linked yet.</Empty> : (
-                <ul className="space-y-1 text-sm">{d.data.children.map((c) => <li key={c.studentId}><b>{c.name}</b> · {c.relationship}{c.isPrimary ? ' (primary contact)' : ''}{c.className ? ` · ${c.className}` : ''}</li>)}</ul>
+            <Card title={t("parent:x.children_linked_to_you")}>
+              {d.data.children.length === 0 ? <Empty>{t("parent:x.no_children_are_linked_yet")}</Empty> : (
+                <ul className="space-y-1 text-sm">{d.data.children.map((c) => <li key={c.studentId}><b>{c.name}</b> · {tl(c.relationship, "parent")}{c.isPrimary ? t("parent:x.primary_contact") : ''}{c.className ? ` · ${c.className}` : ''}</li>)}</ul>
               )}
-              <p className="mt-2 text-xs text-muted">Only the school can change these links. If something is wrong, send a request below and the school will check it before changing anything.</p>
+              <p className="mt-2 text-xs text-muted">{t("parent:x.only_the_school_can_change_these_links_if")}</p>
             </Card>
 
-            <Card title="Ask the school to correct a link">
+            <Card title={t("parent:x.ask_the_school_to_correct_a_link")}>
               <div className="space-y-3">
                 {send.error && <Alert tone="error">{send.error}</Alert>}
-                <Select label="What do you need?" value={kind} onChange={(e) => setKind(e.target.value as typeof kind)}>{(Object.keys(KIND) as (keyof typeof KIND)[]).map((k) => <option key={k} value={k}>{KIND[k]}</option>)}</Select>
+                <Select label={t("parent:x.what_do_you_need")} value={kind} onChange={(e) => setKind(e.target.value as typeof kind)}>{(Object.keys(KIND) as (keyof typeof KIND)[]).map((k) => <option key={k} value={k}>{KIND[k]}</option>)}</Select>
                 {kind !== 'add' ? (
-                  <Select label="Which child?" value={studentId} onChange={(e) => setStudentId(e.target.value)}><option value="">Choose…</option>{d.data.children.map((c) => <option key={c.studentId} value={c.studentId}>{c.name}</option>)}</Select>
+                  <Select label={t("parent:x.which_child")} value={studentId} onChange={(e) => setStudentId(e.target.value)}><option value="">{t("parent:x.choose")}</option>{d.data.children.map((c) => <option key={c.studentId} value={c.studentId}>{c.name}</option>)}</Select>
                 ) : (
-                  <><Field label="Child’s full name" value={childName} maxLength={120} onChange={(e) => setChildName(e.target.value)} /><Field label="Admission number (if you know it)" value={adm} maxLength={40} onChange={(e) => setAdm(e.target.value)} /></>
+                  <><Field label={t("parent:x.child_s_full_name")} value={childName} maxLength={120} onChange={(e) => setChildName(e.target.value)} /><Field label={t("parent:x.admission_number_if_you_know_it")} value={adm} maxLength={40} onChange={(e) => setAdm(e.target.value)} /></>
                 )}
-                {kind !== 'remove' && <Select label={kind === 'add' ? 'Your relationship to the child' : 'The correct relationship'} value={rel} onChange={(e) => setRel(e.target.value)}>{REL.map((r) => <option key={r} value={r}>{r}</option>)}</Select>}
-                <TextArea label="What should change, and why?" rows={4} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} />
-                <Button onClick={submit} loading={send.busy} disabled={!note.trim() || (kind !== 'add' && !studentId) || (kind === 'add' && !childName.trim() && !adm.trim())}>Send request</Button>
+                {kind !== 'remove' && <Select label={kind === 'add' ? t("parent:x.your_relationship_to_the_child") : t("parent:x.the_correct_relationship")} value={rel} onChange={(e) => setRel(e.target.value)}>{REL.map((r) => <option key={r} value={r}>{tl(r, "parent")}</option>)}</Select>}
+                <TextArea label={t("parent:x.what_should_change_and_why")} rows={4} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} />
+                <Button onClick={submit} loading={send.busy} disabled={!note.trim() || (kind !== 'add' && !studentId) || (kind === 'add' && !childName.trim() && !adm.trim())}>{t("parent:x.send_request")}</Button>
               </div>
             </Card>
 
-            <Card title="Your requests">
+            <Card title={t("parent:x.your_requests")}>
               {other.error && <Alert tone="error">{other.error}</Alert>}
-              {d.data.requests.length === 0 ? <Empty>You have not sent any requests.</Empty> : (
+              {d.data.requests.length === 0 ? <Empty>{t("parent:x.you_have_not_sent_any_requests")}</Empty> : (
                 <ul className="space-y-3 text-sm">{d.data.requests.map((r) => (
                   <li key={r.id} className="rounded-lg border border-line p-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2"><b>{KIND[r.kind]}{r.studentName ? `: ${r.studentName}` : r.childName ? `: ${r.childName}` : ''}</b><Badge tone={tone(r.status)}>{r.status}</Badge></div>
+                    <div className="flex flex-wrap items-center justify-between gap-2"><b>{KIND[r.kind]}{r.studentName ? `: ${r.studentName}` : r.childName ? `: ${r.childName}` : ''}</b><Badge tone={tone(r.status)}>{tl(r.status, "parent")}</Badge></div>
                     <p className="mt-1 text-muted">{fmtDate(r.createdAt)} · {r.note}</p>
-                    {r.decisionNote && <p className="mt-1">School’s reply: {r.decisionNote}</p>}
-                    {r.status === 'pending' && <div className="mt-2"><SmallButton onClick={() => cancel(r.id)}>Cancel request</SmallButton></div>}
+                    {r.decisionNote && <p className="mt-1">{t("parent:x.school_s_reply_decisionnote", { decisionNote: r.decisionNote })}</p>}
+                    {r.status === 'pending' && <div className="mt-2"><SmallButton onClick={() => cancel(r.id)}>{t("parent:x.cancel_request")}</SmallButton></div>}
                   </li>
                 ))}</ul>
               )}
             </Card>
-            <p className="text-sm"><Link className="text-brand-700 underline" to="/parent/preferences">Choose which notifications you receive</Link></p>
+            <p className="text-sm"><Link className="text-brand-700 underline" to="/parent/preferences">{t("parent:x.choose_which_notifications_you_receive")}</Link></p>
           </div>
         )}
       </DataState>

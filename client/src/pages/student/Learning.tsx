@@ -18,15 +18,18 @@ import type {
   VideoLesson,
 } from "../../lib/types";
 import { useFetch } from "../../lib/useFetch";
+import { useTranslation } from "react-i18next";
+import i18n from "../../i18n";
+import { dateLocale } from "../../i18n";
 
 const EMBED_PREFIX = "https://www.youtube-nocookie.com/embed/";
 const size = (b: number) =>
   b > 1024 * 1024
-    ? `${(b / 1024 / 1024).toFixed(1)} MB`
-    : `${Math.max(1, Math.round(b / 1024))} KB`;
+    ? i18n.t("shared:x.size_mb", { size: (b / 1024 / 1024).toFixed(1) })
+    : i18n.t("shared:x.size_kb", { size: Math.max(1, Math.round(b / 1024)) });
 const when = (iso: string | null) =>
   iso
-    ? new Date(iso).toLocaleDateString("en-NG", {
+    ? new Date(iso).toLocaleDateString(dateLocale(), {
         day: "numeric",
         month: "short",
         year: "numeric",
@@ -34,6 +37,7 @@ const when = (iso: string | null) =>
     : "";
 
 function NoteCard({ n }: { n: NoteSummary }) {
+  const { t } = useTranslation();
   const [open, setOpen] = useState(false);
   const detail = useFetch<NoteDetail>(open ? `/lesson-notes/${n.id}` : null);
   const [dlError, setDlError] = useState("");
@@ -61,7 +65,7 @@ function NoteCard({ n }: { n: NoteSummary }) {
           </span>
         </span>
         <span className="shrink-0 text-sm font-medium text-brand-700">
-          {open ? "Hide" : "Open"}
+          {open ? t("student:x.hide") : t("student:x.open")}
         </span>
       </button>
       {open && (
@@ -75,7 +79,7 @@ function NoteCard({ n }: { n: NoteSummary }) {
                   </p>
                 ) : (
                   <p className="text-muted">
-                    This note has no text. See the attachments.
+                    {t("student:x.this_note_has_no_text_see_the_attachments")}
                   </p>
                 )}
                 {detail.data.files.length > 0 && (
@@ -92,7 +96,7 @@ function NoteCard({ n }: { n: NoteSummary }) {
                           </span>
                         </span>
                         <SmallButton onClick={() => dl(f.id, f.name)}>
-                          Download
+                          {t("student:x.download")}
                         </SmallButton>
                       </li>
                     ))}
@@ -113,6 +117,7 @@ function NoteCard({ n }: { n: NoteSummary }) {
 }
 
 function VideoCard({ v }: { v: VideoLesson }) {
+  const { t } = useTranslation();
   const safe = v.embedUrl.startsWith(EMBED_PREFIX);
   return (
     <li className="overflow-hidden rounded-xl border border-line bg-white">
@@ -137,7 +142,7 @@ function VideoCard({ v }: { v: VideoLesson }) {
         </p>
         {v.instructions && (
           <p className="mt-3 rounded-lg bg-gold-100 px-3 py-2 text-sm">
-            <span className="font-medium">Your task: </span>
+            <span className="font-medium">{t("student:x.your_task")}{" "} </span>
             {v.instructions}
           </p>
         )}
@@ -153,9 +158,9 @@ function VideoCard({ v }: { v: VideoLesson }) {
             target="_blank"
             rel="noreferrer"
           >
-            Open on YouTube
+            {t("student:x.open_on_youtube")}
           </a>{" "}
-          <span className="text-muted">if the video does not play here.</span>
+          <span className="text-muted">{t("student:x.if_the_video_does_not_play_here")}</span>
         </p>
       </div>
     </li>
@@ -163,6 +168,7 @@ function VideoCard({ v }: { v: VideoLesson }) {
 }
 
 export default function Learning() {
+  const { t } = useTranslation();
   const me = useFetch<MyClass>("/students/me/class");
   const [subjectId, setSubjectId] = useState("");
   const [q, setQ] = useState("");
@@ -183,22 +189,22 @@ export default function Learning() {
   return (
     <>
       <PageHeader
-        title="My lessons"
-        intro="Video lessons and notes your teachers have shared with your class."
+        title={t("student:x.my_lessons")}
+        intro={t("student:x.video_lessons_and_notes_your_teachers_have")}
       />
       <div className="mb-6 grid gap-3 sm:max-w-xl sm:grid-cols-2">
         <Field
-          label="Search"
-          placeholder="Title or topic"
+          label={t("student:x.search")}
+          placeholder={t("student:x.title_or_topic")}
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
         <Select
-          label="Subject"
+          label={t("student:x.subject")}
           value={subjectId}
           onChange={(e) => setSubjectId(e.target.value)}
         >
-          <option value="">All subjects</option>
+          <option value="">{t("student:x.all_subjects")}</option>
           {me.data?.subjects.map((s) => (
             <option key={s.id} value={s.id}>
               {s.name}
@@ -210,7 +216,7 @@ export default function Learning() {
         <div className="space-y-8">
           <section aria-labelledby="videos-h">
             <h2 id="videos-h" className="mb-3 font-display text-2xl font-bold">
-              Video lessons
+              {t("student:x.video_lessons")}
             </h2>
             {feed.data?.videos.length ? (
               <ul className="grid gap-5 lg:grid-cols-2">
@@ -221,14 +227,14 @@ export default function Learning() {
             ) : (
               <Empty>
                 {filtered
-                  ? "No video lessons match your search."
-                  : "No video lessons have been shared with your class yet. When a teacher adds one, it will appear here."}
+                  ? t("student:x.no_video_lessons_match_your_search")
+                  : t("student:x.no_video_lessons_have_been_shared_with_your")}
               </Empty>
             )}
           </section>
           <section aria-labelledby="notes-h">
             <h2 id="notes-h" className="mb-3 font-display text-2xl font-bold">
-              Lesson notes
+              {t("student:x.lesson_notes")}
             </h2>
             {feed.data?.notes.length ? (
               <ul className="space-y-3">
@@ -239,8 +245,8 @@ export default function Learning() {
             ) : (
               <Empty>
                 {filtered
-                  ? "No lesson notes match your search."
-                  : "No lesson notes have been shared with your class yet."}
+                  ? t("student:x.no_lesson_notes_match_your_search")
+                  : t("student:x.no_lesson_notes_have_been_shared_with_your")}
               </Empty>
             )}
           </section>

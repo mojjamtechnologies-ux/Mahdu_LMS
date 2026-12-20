@@ -1,4 +1,5 @@
-export type Role = "admin" | "teacher" | "student" | "parent";
+
+import i18n from "../i18n";export type Role = "admin" | "teacher" | "student" | "parent";
 export interface User {
   id: string;
   email: string;
@@ -96,7 +97,7 @@ async function parse<T>(res: Response): Promise<T> {
     throw new ApiError(
       res.status,
       e?.code ?? "UNKNOWN",
-      e?.message ?? "Something went wrong. Please try again.",
+      e?.message ?? i18n.t("shared:x.something_went_wrong_please_try_again"),
       e?.details,
     );
   }
@@ -149,14 +150,14 @@ export async function api<T>(
     throw new ApiError(
       0,
       "NETWORK",
-      "Cannot reach the server. Check your internet connection and try again.",
+      i18n.t("shared:x.cannot_reach_the_server_check_your_internet"),
     );
   }
   if (res.status === 401 && auth) {
     const user = await refreshSession();
     if (!user) {
       onSessionLost();
-      throw new ApiError(401, "UNAUTHENTICATED", "Please sign in to continue");
+      throw new ApiError(401, "UNAUTHENTICATED", i18n.t("shared:x.please_sign_in_to_continue"));
     }
     res = await send(path, method, body, auth);
   }
@@ -182,7 +183,7 @@ export async function downloadFile(id: string, filename: string) {
     const user = await refreshSession();
     if (!user) {
       onSessionLost();
-      throw new ApiError(401, "UNAUTHENTICATED", "Please sign in to continue");
+      throw new ApiError(401, "UNAUTHENTICATED", i18n.t("shared:x.please_sign_in_to_continue"));
     }
     res = await send(`/files/${id}/download`, "GET");
   }
@@ -190,7 +191,7 @@ export async function downloadFile(id: string, filename: string) {
     throw new ApiError(
       res.status,
       "DOWNLOAD_FAILED",
-      "This file is not available.",
+      i18n.t("shared:x.this_file_is_not_available"),
     );
   const url = URL.createObjectURL(await res.blob());
   const a = document.createElement("a");
@@ -213,7 +214,7 @@ export async function fetchFileBlob(id: string): Promise<Blob> {
     const user = await refreshSession();
     if (!user) {
       onSessionLost();
-      throw new ApiError(401, "UNAUTHENTICATED", "Please sign in to continue");
+      throw new ApiError(401, "UNAUTHENTICATED", i18n.t("shared:x.please_sign_in_to_continue"));
     }
     res = await send(`/files/${id}/download`, "GET");
   }
@@ -221,7 +222,7 @@ export async function fetchFileBlob(id: string): Promise<Blob> {
     throw new ApiError(
       res.status,
       "DOWNLOAD_FAILED",
-      "This picture is not available.",
+      i18n.t("shared:x.this_picture_is_not_available"),
     );
   return res.blob();
 }
@@ -233,7 +234,7 @@ export async function downloadFromApi(path: string, filename: string) {
     const user = await refreshSession();
     if (!user) {
       onSessionLost();
-      throw new ApiError(401, "UNAUTHENTICATED", "Please sign in to continue");
+      throw new ApiError(401, "UNAUTHENTICATED", i18n.t("shared:x.please_sign_in_to_continue"));
     }
     res = await send(path, "GET");
   }
@@ -242,7 +243,7 @@ export async function downloadFromApi(path: string, filename: string) {
     throw new ApiError(
       res.status,
       "DOWNLOAD_FAILED",
-      j?.error?.message ?? "The download failed. Please try again.",
+      j?.error?.message ?? i18n.t("shared:x.the_download_failed_please_try_again"),
     );
   }
   const url = URL.createObjectURL(await res.blob());
@@ -262,19 +263,19 @@ export async function fetchApiBlob(path: string, opts: { method?: string; body?:
   try {
     res = await send(path, method, opts.body);
   } catch {
-    throw new ApiError(0, "NETWORK", "Cannot reach the server. Check your internet connection and try again.");
+    throw new ApiError(0, "NETWORK", i18n.t("shared:x.cannot_reach_the_server_check_your_internet"));
   }
   if (res.status === 401) {
     const user = await refreshSession();
     if (!user) {
       onSessionLost();
-      throw new ApiError(401, "UNAUTHENTICATED", "Please sign in to continue");
+      throw new ApiError(401, "UNAUTHENTICATED", i18n.t("shared:x.please_sign_in_to_continue"));
     }
     res = await send(path, method, opts.body);
   }
   if (!res.ok) {
     const j = await res.json().catch(() => null);
-    throw new ApiError(res.status, j?.error?.code ?? "DOWNLOAD_FAILED", j?.error?.message ?? "The download failed. Please try again.");
+    throw new ApiError(res.status, j?.error?.code ?? "DOWNLOAD_FAILED", j?.error?.message ?? i18n.t("shared:x.the_download_failed_please_try_again"));
   }
   return res.blob();
 }
@@ -322,7 +323,7 @@ export function uploadWithProgress<T>(path: string, file: File, onProgress: (per
         try { json = JSON.parse(xhr.responseText); } catch { /* not JSON */ }
         resolve({ status: xhr.status, json });
       };
-      xhr.onerror = () => reject(new ApiError(0, "NETWORK", "Cannot reach the server. Check your internet connection and try again."));
+      xhr.onerror = () => reject(new ApiError(0, "NETWORK", i18n.t("shared:x.cannot_reach_the_server_check_your_internet")));
       const form = new FormData();
       form.append("file", file);
       xhr.send(form);
@@ -331,12 +332,12 @@ export function uploadWithProgress<T>(path: string, file: File, onProgress: (per
     let r = await attempt();
     if (r.status === 401) {
       const user = await refreshSession();
-      if (!user) { onSessionLost(); throw new ApiError(401, "UNAUTHENTICATED", "Please sign in to continue"); }
+      if (!user) { onSessionLost(); throw new ApiError(401, "UNAUTHENTICATED", i18n.t("shared:x.please_sign_in_to_continue")); }
       r = await attempt();
     }
     if (r.status < 200 || r.status >= 300 || !r.json?.success) {
       const e = r.json?.error;
-      throw new ApiError(r.status, e?.code ?? "UNKNOWN", e?.message ?? "Something went wrong. Please try again.", e?.details);
+      throw new ApiError(r.status, e?.code ?? "UNKNOWN", e?.message ?? i18n.t("shared:x.something_went_wrong_please_try_again"), e?.details);
     }
     return r.json.data as T;
   })();

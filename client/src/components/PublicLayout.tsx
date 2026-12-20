@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import PreferenceControls from "./PreferenceControls";
-import { navKey } from "../i18n";
+import { navKey, schoolAddressOf } from "../i18n";
 import { usePublic } from "../lib/useFetch";
 import type { SiteData } from "../lib/types";
 import { useAuth } from "../auth/AuthContext";
@@ -21,7 +21,7 @@ const NAV = [
 ];
 
 export default function PublicLayout() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const [utilityOpen, setUtilityOpen] = useState(false);
@@ -124,7 +124,7 @@ export default function PublicLayout() {
                         {`${user.firstName} ${user.lastName}`.trim()}
                       </span>
                       <span className="block text-xs">
-                        {t("nav.My profile")}
+                        {t("nav.my_profile")}
                       </span>
                     </span>
                   </Link>
@@ -152,7 +152,9 @@ export default function PublicLayout() {
             <p className="font-display text-lg font-bold text-white">
               <Logo />
             </p>
-            <address className="mt-2 not-italic">[School Address]</address>
+            <address className="mt-2 not-italic">
+              {schoolAddressOf(i18n.language)}
+            </address>
             <PoweredBy className="mt-2" />
           </div>
           <div>

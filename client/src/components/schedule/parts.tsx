@@ -1,6 +1,8 @@
 import { Badge, Card, Empty } from "../ui";
 import { fmtDate } from "../../lib/format";
 import type { ExamPaper, Slot } from "../../lib/types";
+import { useTranslation } from "react-i18next";
+import { tl } from "../../i18n";
 
 const DAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 
@@ -14,14 +16,15 @@ export function TimetableView({
   showClass?: boolean;
   showTeachers?: boolean;
 }) {
+  const { t } = useTranslation();
   if (!entries.length)
-    return <Empty>No lessons have been scheduled yet.</Empty>;
+    return <Empty>{t("shared:x.no_lessons_have_been_scheduled_yet")}</Empty>;
   return (
     <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
       {DAYS.map((d, i) => {
         const day = entries.filter((e) => e.dayOfWeek === i + 1);
         return (
-          <Card key={d} title={d}>
+          <Card key={d} title={tl(d)}>
             {day.length ? (
               <ul className="divide-y divide-line">
                 {day.map((e) => (
@@ -36,7 +39,7 @@ export function TimetableView({
                       )}
                     </p>
                     <p className="text-sm text-muted">
-                      {e.startTime} to {e.endTime}
+                      {t("shared:x.starttime_to_endtime", { startTime: e.startTime, endTime: e.endTime })}
                       {e.room ? ` · ${e.room}` : ""}
                       {showTeachers && e.teachers.length
                         ? ` · ${e.teachers.join(", ")}`
@@ -46,7 +49,7 @@ export function TimetableView({
                 ))}
               </ul>
             ) : (
-              <p className="text-sm text-muted">No lessons</p>
+              <p className="text-sm text-muted">{t("shared:x.no_lessons")}</p>
             )}
           </Card>
         );
@@ -64,6 +67,7 @@ export function ExamList({
   showClass?: boolean;
   emptyText: string;
 }) {
+  const { t } = useTranslation();
   if (!papers.length) return <Empty>{emptyText}</Empty>;
   return (
     <ul className="divide-y divide-line">
@@ -85,7 +89,7 @@ export function ExamList({
           <div className="text-right text-sm">
             <p className="font-semibold">{fmtDate(p.date)}</p>
             <p className="text-muted">
-              {p.startTime} to {p.endTime}
+              {t("shared:x.starttime_to_endtime", { startTime: p.startTime, endTime: p.endTime })}
             </p>
             {p.venue && <Badge>{p.venue}</Badge>}
           </div>

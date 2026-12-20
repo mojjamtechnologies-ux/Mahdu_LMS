@@ -3,34 +3,37 @@ import { Badge, Card, DataState, Empty, PageHeader } from "../../components/ui";
 import { dueText, fmtDateTime } from "../../lib/format";
 import type { StudentAssignmentRow } from "../../lib/types";
 import { useFetch } from "../../lib/useFetch";
+import { useTranslation } from "react-i18next";
 
 export function StatusBadge({ a }: { a: StudentAssignmentRow }) {
+  const { t } = useTranslation();
   if (a.myStatus === "returned")
     return (
       <Badge tone="good">
-        Marked: {a.myMarks} / {a.maxMarks}
+        {t("student:x.marked_mymarks_maxmarks", { myMarks: a.myMarks, maxMarks: a.maxMarks })}
       </Badge>
     );
   if (a.myStatus === "submitted")
     return (
       <Badge tone="neutral">
-        Handed in{a.myIsLate ? " (late)" : ""}, awaiting marks
+        {a.myIsLate ? t("student:x.handed_in_late_awaiting_marks") : t("student:x.handed_in_awaiting_marks")}
       </Badge>
     );
   if (a.status === "closed")
-    return <Badge tone="bad">Closed, not handed in</Badge>;
-  if (a.overdue) return <Badge tone="bad">Overdue</Badge>;
-  return <Badge tone="warn">Not handed in</Badge>;
+    return <Badge tone="bad">{t("student:x.closed_not_handed_in")}</Badge>;
+  if (a.overdue) return <Badge tone="bad">{t("student:x.overdue")}</Badge>;
+  return <Badge tone="warn">{t("student:x.not_handed_in")}</Badge>;
 }
 
 export default function Assignments() {
+  const { t } = useTranslation();
   const list = useFetch<StudentAssignmentRow[]>("/students/me/assignments");
   const todo =
     list.data?.filter(
       (a) => a.myStatus === "not_submitted" && a.status === "published",
     ) ?? [];
   const rest = list.data?.filter((a) => !todo.includes(a)) ?? [];
-  const Item = ({ a }: { a: StudentAssignmentRow }) => (
+  const Item = ({ a }: { a: StudentAssignmentRow }) => { const { t } = useTranslation(); return (
     <li>
       <Link
         to={`/student/assignments/${a.id}`}
@@ -46,7 +49,7 @@ export default function Assignments() {
           <StatusBadge a={a} />
         </div>
         <p className="mt-2 text-sm text-muted">
-          Due {fmtDateTime(a.dueAt)}
+          {t("student:x.due_datetime", { dateTime: fmtDateTime(a.dueAt) })}
           {a.myStatus === "not_submitted" && a.status === "published" && (
             <>
               {" "}
@@ -59,19 +62,19 @@ export default function Assignments() {
         </p>
       </Link>
     </li>
-  );
+  ); };
   return (
     <>
       <PageHeader
-        title="Assignments"
-        intro="Work set by your teachers. Open one to read the instructions and hand in your answer."
+        title={t("student:x.assignments")}
+        intro={t("student:x.work_set_by_your_teachers_open_one_to_read_the")}
       />
       <DataState loading={list.loading} error={list.error}>
         {list.data?.length ? (
           <div className="space-y-8">
             {todo.length > 0 && (
               <section>
-                <h2 className="mb-3 font-display text-2xl font-bold">To do</h2>
+                <h2 className="mb-3 font-display text-2xl font-bold">{t("student:x.to_do")}</h2>
                 <ul className="space-y-3">
                   {todo.map((a) => (
                     <Item key={a.id} a={a} />
@@ -83,8 +86,8 @@ export default function Assignments() {
               <section>
                 <h2 className="mb-3 font-display text-2xl font-bold">
                   {todo.length
-                    ? "Handed in and earlier work"
-                    : "Your assignments"}
+                    ? t("student:x.handed_in_and_earlier_work")
+                    : t("student:x.your_assignments")}
                 </h2>
                 <ul className="space-y-3">
                   {rest.map((a) => (
@@ -97,8 +100,7 @@ export default function Assignments() {
         ) : (
           <Card>
             <Empty>
-              No assignments have been set for your class yet. When a teacher
-              publishes one, it will appear here.
+              {t("student:x.no_assignments_have_been_set_for_your_class_yet")}
             </Empty>
           </Card>
         )}

@@ -4,8 +4,10 @@ import { fileSize } from "../lib/format";
 import { messageOf } from "../lib/forms";
 import type { FileInfo } from "../lib/types";
 import { Alert, SmallButton } from "./ui";
+import { useTranslation } from "react-i18next";
 
 export function FileList({ files }: { files: FileInfo[] }) {
+  const { t } = useTranslation();
   const [error, setError] = useState("");
   if (!files.length) return null;
   return (
@@ -30,7 +32,7 @@ export function FileList({ files }: { files: FileInfo[] }) {
                 }
               }}
             >
-              Download
+              {t("shared:x.download")}
             </SmallButton>
           </li>
         ))}

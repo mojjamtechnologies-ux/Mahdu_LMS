@@ -9,6 +9,7 @@ import {
 } from "../../components/ui";
 import { api } from "../../lib/api";
 import { useAction, useFetch } from "../../lib/useFetch";
+import { useTranslation } from "react-i18next";
 
 interface Opt {
   id: string;
@@ -39,6 +40,7 @@ type Attempt = {
 );
 
 export default function TakeQuiz() {
+  const { t } = useTranslation();
   const { attemptId } = useParams();
   const d = useFetch<Attempt>(`/quizzes/attempts/${attemptId}`);
   const save = useAction();
@@ -106,7 +108,7 @@ export default function TakeQuiz() {
     <>
       <p className="mb-2 text-sm">
         <Link className="text-brand-700 underline" to="/student/quizzes">
-          ← All quizzes
+          {t("student:x.all_quizzes")}
         </Link>
       </p>
       <DataState loading={d.loading} error={d.error}>
@@ -114,7 +116,7 @@ export default function TakeQuiz() {
           <>
             <PageHeader
               title={view.title}
-              intro="Choose one answer for each question. Your answers are saved as you go."
+              intro={t("student:x.choose_one_answer_for_each_question_your")}
             />
             {left !== null && (
               <p
@@ -122,7 +124,7 @@ export default function TakeQuiz() {
                 aria-live="off"
                 className={`sticky top-0 z-10 mb-4 rounded-lg border border-line bg-white p-2 text-center font-semibold ${left < 60 ? "text-red-700" : ""}`}
               >
-                Time left: {mmss(left)}
+                {t("student:x.time_left_mmss", { mmss: mmss(left) })}
               </p>
             )}
             {(save.error || send.error) && (
@@ -138,7 +140,7 @@ export default function TakeQuiz() {
                       <legend className="mb-2 font-medium">
                         {i + 1}. {q.text}{" "}
                         <span className="text-sm font-normal text-muted">
-                          ({q.marks} mark{q.marks === 1 ? "" : "s"})
+                          {t("student:x.marks_in_brackets", { count: q.marks })}
                         </span>
                       </legend>
                       <div className="space-y-2">
@@ -165,25 +167,25 @@ export default function TakeQuiz() {
             <div className="mt-4">
               <Button
                 onClick={() => {
-                  if (window.confirm("Submit your answers now?")) doSubmit();
+                  if (window.confirm(t("student:x.submit_your_answers_now"))) doSubmit();
                 }}
                 loading={send.busy}
               >
-                Submit quiz
+                {t("student:x.submit_quiz")}
               </Button>
             </div>
           </>
         )}
         {view && view.status === "submitted" && (
           <>
-            <PageHeader title={view.title} intro="Your result" />
+            <PageHeader title={view.title} intro={t("student:x.your_result")} />
             <Card>
               <p className="text-3xl font-semibold">
                 {view.score} / {view.maxScore}
               </p>
               {view.autoSubmitted && (
                 <p className="mt-1 text-sm text-muted">
-                  Time ran out, so your answers so far were submitted.
+                  {t("student:x.time_ran_out_so_your_answers_so_far_were")}
                 </p>
               )}
             </Card>
@@ -209,12 +211,12 @@ export default function TakeQuiz() {
                           >
                             {o.text}
                             {o.isCorrect
-                              ? " ✓ correct"
+                              ? t("student:x.correct")
                               : q.chosenOptionId === o.id
-                                ? " ✗ your answer"
+                                ? t("student:x.your_answer_2")
                                 : ""}
                             {o.isCorrect && q.chosenOptionId === o.id
-                              ? " (your answer)"
+                              ? t("student:x.your_answer_3")
                               : ""}
                           </li>
                         ))}
